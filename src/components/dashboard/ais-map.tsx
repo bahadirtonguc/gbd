@@ -51,7 +51,7 @@ function marineTrafficUrl(a: Area) {
 }
 
 export function AisMap({ height = 460, compact = false }: { height?: number; compact?: boolean }) {
-  const [areaId, setAreaId] = useState("bosphorus");
+  const [areaId, setAreaId] = useState("turkey");
   const [provider, setProvider] = useState<Provider>("vesselfinder");
   const area = AIS_AREAS.find((a) => a.id === areaId) ?? AIS_AREAS[0];
   const marineTraffic = `https://www.marinetraffic.com/en/ais/home/centerx:${area.lon}/centery:${area.lat}/zoom:${area.zoom}`;

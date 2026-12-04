@@ -54,6 +54,7 @@ function AdminHome() {
         </h1>
         <div className="flex flex-wrap gap-2">
           {[
+            ["/admin/members", "Add member"],
             ["/admin/import", "Import members"],
             ["/admin/announcements", "Post announcement"],
             ["/admin/events", "Add event"],

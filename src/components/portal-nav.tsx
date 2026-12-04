@@ -44,6 +44,7 @@ export const PORTAL_NAV: NavItem[] = [
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/members", label: "Members" },
   { href: "/admin/import", label: "Member import" },
   { href: "/admin/announcements", label: "Announcements" },
   { href: "/admin/events", label: "Events" },
