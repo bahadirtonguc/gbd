@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
-import { Field, Message, inputClass, primaryButton } from "@/components/form";
+import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/components/form";
 import type { ActivityArea } from "@/lib/types";
+import { Avatar } from "@/components/avatar";
+import { CV_BUCKET, PHOTO_BUCKET, openPrivateFile, useSignedUrls } from "@/lib/storage";
 
 // Version of the KVKK consent text the member agreed to. Change it whenever
 // the text below changes, so it is clear which text each member accepted.
@@ -24,6 +26,12 @@ type Member = {
   phone_visibility: "members" | "admins";
   is_listed: boolean;
   kvkk_consent_at: string | null;
+  photo_path: string | null;
+  headline: string | null;
+  cv_path: string | null;
+  cv_shared: boolean;
+  cv_updated_at: string | null;
+  open_to_work: boolean;
 };
 
 type Affiliation = {
@@ -87,6 +95,61 @@ function Profile({ memberId }: { memberId: string }) {
   }, [memberId]);
 
   if (!member) return <main className="px-6 py-16">Loading...</main>;
+  return <ProfileView member={member} setMember={setMember} affiliations={affiliations} membershipNo={membershipNo}
+    areas={areas} myAreas={myAreas} setMyAreas={setMyAreas} consent={consent} setConsent={setConsent}
+    status={status} setStatus={setStatus} busy={busy} setBusy={setBusy} />;
+}
+
+type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
+
+function ProfileView({ member, setMember, affiliations, membershipNo, areas, myAreas, setMyAreas, consent, setConsent,
+  status, setStatus, busy, setBusy }: {
+  member: Member; setMember: Setter<Member | null>; affiliations: Affiliation[]; membershipNo: string | null;
+  areas: ActivityArea[]; myAreas: number[]; setMyAreas: Setter<number[]>; consent: boolean; setConsent: Setter<boolean>;
+  status: { kind: "ok" | "error"; text: string } | null; setStatus: Setter<{ kind: "ok" | "error"; text: string } | null>;
+  busy: boolean; setBusy: Setter<boolean>;
+}) {
+  const photoUrl = useSignedUrls(PHOTO_BUCKET, [member.photo_path])[member.photo_path ?? ""] ?? null;
+  const [uploading, setUploading] = useState<string | null>(null);
+
+  async function upload(kind: "photo" | "cv", file: File | undefined) {
+    if (!file) return;
+    const limit = kind === "photo" ? 2 : 5;
+    if (file.size > limit * 1024 * 1024) return setStatus({ kind: "error", text: `The file is larger than ${limit} MB.` });
+    if (kind === "cv" && file.type !== "application/pdf") return setStatus({ kind: "error", text: "Please upload your CV as a PDF." });
+    if (kind === "photo" && !["image/jpeg", "image/png", "image/webp"].includes(file.type))
+      return setStatus({ kind: "error", text: "Please use a JPG, PNG or WebP photo." });
+    setUploading(kind);
+    setStatus(null);
+    const supabase = createClient();
+    const bucket = kind === "photo" ? PHOTO_BUCKET : CV_BUCKET;
+    const ext = kind === "cv" ? "pdf" : file.type.split("/")[1].replace("jpeg", "jpg");
+    const path = `${member.id}/${kind}-${Date.now()}.${ext}`;
+    const old = kind === "photo" ? member.photo_path : member.cv_path;
+    const up = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type });
+    if (up.error) {
+      setUploading(null);
+      return setStatus({ kind: "error", text: up.error.message });
+    }
+    const patch = kind === "photo" ? { photo_path: path } : { cv_path: path, cv_updated_at: new Date().toISOString() };
+    const { error } = await supabase.from("members").update(patch).eq("id", member.id);
+    if (!error && old) await supabase.storage.from(bucket).remove([old]);
+    setUploading(null);
+    if (error) return setStatus({ kind: "error", text: error.message });
+    setMember((m) => (m ? { ...m, ...patch } : m));
+    setStatus({ kind: "ok", text: kind === "photo" ? "Photo updated." : "CV uploaded." });
+  }
+
+  async function removeFile(kind: "photo" | "cv") {
+    const path = kind === "photo" ? member.photo_path : member.cv_path;
+    if (!path || !confirm(kind === "photo" ? "Remove your photo?" : "Remove your CV from the CV bank?")) return;
+    const supabase = createClient();
+    const patch = kind === "photo" ? { photo_path: null } : { cv_path: null, cv_updated_at: null, cv_shared: false };
+    const { error } = await supabase.from("members").update(patch).eq("id", member.id);
+    if (error) return setStatus({ kind: "error", text: error.message });
+    await supabase.storage.from(kind === "photo" ? PHOTO_BUCKET : CV_BUCKET).remove([path]);
+    setMember((m) => (m ? { ...m, ...patch } : m));
+  }
 
   function set<K extends keyof Member>(key: K, value: Member[K]) {
     setMember((m) => (m ? { ...m, [key]: value } : m));
@@ -111,6 +174,9 @@ function Profile({ memberId }: { memberId: string }) {
         city: member.city?.trim() || null,
         bio: member.bio?.trim() || null,
         linkedin_url: linkedin,
+        headline: member.headline?.trim().slice(0, 160) || null,
+        open_to_work: member.open_to_work,
+        cv_shared: consent && member.is_listed && !!member.cv_path && member.cv_shared,
         email_visibility: member.email_visibility,
         phone_visibility: member.phone_visibility,
         is_listed: consent && member.is_listed,
@@ -142,14 +208,22 @@ function Profile({ memberId }: { memberId: string }) {
   return (
     <main className="mx-auto w-full max-w-4xl space-y-8 px-6 py-10">
       <div className="flex items-center gap-5">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gbd-navy text-2xl font-bold text-white">
-          {member.first_name[0]}
-          {member.last_name[0]}
+        <div className="flex flex-col items-center gap-1">
+          <Avatar url={photoUrl} first={member.first_name} last={member.last_name} size={88} />
+          <label className="cursor-pointer text-xs font-semibold text-gbd-blue hover:underline">
+            {uploading === "photo" ? "Uploading..." : member.photo_path ? "Change photo" : "Add photo"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+              onChange={(e) => upload("photo", e.target.files?.[0])} />
+          </label>
+          {member.photo_path && (
+            <button type="button" onClick={() => removeFile("photo")} className="text-xs text-gbd-grey hover:underline">Remove</button>
+          )}
         </div>
         <div>
           <h1 className="text-3xl font-extrabold uppercase text-gbd-navy">
             {member.first_name} {member.last_name}
           </h1>
+          {member.headline && <p className="font-semibold text-gbd-ink">{member.headline}</p>}
           <p className="text-gbd-grey">
             {member.email}
             {membershipNo && <> &middot; Member no {membershipNo}</>}
@@ -181,6 +255,9 @@ function Profile({ memberId }: { memberId: string }) {
 
       <form onSubmit={save} className="space-y-6 rounded-xl border border-gbd-line p-6">
         <h2 className="text-lg font-bold uppercase tracking-wide text-gbd-navy">My details</h2>
+        <Field label="Headline" hint="One line, e.g. Senior tanker broker, 15 years in Med and Black Sea trades.">
+          <input maxLength={160} value={member.headline ?? ""} onChange={(e) => set("headline", e.target.value)} className={inputClass} />
+        </Field>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="City">
             <input value={member.city ?? ""} onChange={(e) => set("city", e.target.value)} className={inputClass} />
@@ -215,6 +292,37 @@ function Profile({ memberId }: { memberId: string }) {
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset id="cv" className="space-y-3 rounded-lg border border-gbd-line p-4">
+          <legend className="px-1 text-sm font-bold uppercase tracking-wide text-gbd-navy">CV bank</legend>
+          <div className="flex flex-wrap items-center gap-3">
+            {member.cv_path ? (
+              <>
+                <button type="button" onClick={() => openPrivateFile(CV_BUCKET, member.cv_path!)} className={secondaryButton}>View my CV</button>
+                <span className="text-sm text-gbd-grey">
+                  Uploaded {member.cv_updated_at ? new Date(member.cv_updated_at).toLocaleDateString("en-GB") : ""}
+                </span>
+                <button type="button" onClick={() => removeFile("cv")} className="text-sm text-red-600 hover:underline">Remove</button>
+              </>
+            ) : (
+              <span className="text-sm text-gbd-grey">No CV uploaded.</span>
+            )}
+            <label className="cursor-pointer text-sm font-semibold text-gbd-blue hover:underline">
+              {uploading === "cv" ? "Uploading..." : member.cv_path ? "Replace (PDF, max 5 MB)" : "Upload CV (PDF, max 5 MB)"}
+              <input type="file" accept="application/pdf" className="hidden" onChange={(e) => upload("cv", e.target.files?.[0])} />
+            </label>
+          </div>
+          <label className={`flex items-start gap-2 ${consent && member.is_listed && member.cv_path ? "" : "opacity-50"}`}>
+            <input type="checkbox" className="mt-1" disabled={!(consent && member.is_listed && member.cv_path)}
+              checked={consent && member.is_listed && !!member.cv_path && member.cv_shared}
+              onChange={(e) => set("cv_shared", e.target.checked)} />
+            <span className="text-sm">Share my CV with other GBD members in the CV bank. (Needs KVKK consent and a directory listing.)</span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-1" checked={member.open_to_work} onChange={(e) => set("open_to_work", e.target.checked)} />
+            <span className="text-sm">I am open to new opportunities.</span>
+          </label>
         </fieldset>
 
         <fieldset className="space-y-3 rounded-lg bg-gbd-mist/50 p-4">

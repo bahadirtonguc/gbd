@@ -38,7 +38,7 @@ export function AuthNav() {
     <>
       {(access.is_active_member || access.is_admin) && (
         <Link href="/portal" className={link}>
-          Members
+          Dashboard
         </Link>
       )}
       {access.member_id && (

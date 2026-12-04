@@ -1,0 +1,49 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export type NavItem = { href: string; label: string };
+
+export function SubNav({ items, tone = "navy" }: { items: NavItem[]; tone?: "navy" | "gold" }) {
+  const path = usePathname();
+  return (
+    <nav className={`border-b border-gbd-line ${tone === "navy" ? "bg-gbd-mist/60" : "bg-amber-50"}`}>
+      <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-6">
+        {items.map((i) => {
+          const active = i.href === path || (i.href !== items[0].href && path.startsWith(i.href));
+          return (
+            <Link
+              key={i.href}
+              href={i.href}
+              className={`whitespace-nowrap border-b-2 px-3 py-3 text-xs font-bold uppercase tracking-[0.12em] ${
+                active ? "border-gbd-navy text-gbd-navy" : "border-transparent text-gbd-grey hover:text-gbd-navy"
+              }`}
+            >
+              {i.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+export const PORTAL_NAV: NavItem[] = [
+  { href: "/portal", label: "Dashboard" },
+  { href: "/portal/directory", label: "Member directory" },
+  { href: "/portal/cv-bank", label: "CV bank" },
+  { href: "/portal/ais", label: "Live AIS" },
+  { href: "/portal/markets", label: "Markets & news" },
+  { href: "/portal/distances", label: "Port distances" },
+  { href: "/portal/profile", label: "My profile" },
+];
+
+export const ADMIN_NAV: NavItem[] = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/import", label: "Member import" },
+  { href: "/admin/announcements", label: "Announcements" },
+  { href: "/admin/events", label: "Events" },
+  { href: "/admin/market", label: "Freight indices" },
+  { href: "/portal", label: "Member portal" },
+];
