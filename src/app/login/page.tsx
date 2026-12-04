@@ -26,36 +26,36 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center px-6">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4">
-        <h1 className="text-2xl font-semibold">Sign in</h1>
+    <main className="flex flex-1 items-center justify-center bg-gbd-mist/40 px-6 py-16">
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-gbd-line bg-white p-8 shadow-sm">
+        <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Sign in</h1>
         <label className="block">
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">E-mail</span>
+          <span className="text-sm text-gbd-grey">E-mail</span>
           <input
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+            className="mt-1 w-full rounded-md border border-gbd-line bg-white px-3 py-2 focus:border-gbd-blue focus:outline-none"
           />
         </label>
         <label className="block">
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">Password</span>
+          <span className="text-sm text-gbd-grey">Password</span>
           <input
             type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+            className="mt-1 w-full rounded-md border border-gbd-line bg-white px-3 py-2 focus:border-gbd-blue focus:outline-none"
           />
         </label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+          className="w-full rounded-md bg-gbd-navy px-4 py-2 font-semibold uppercase tracking-wide text-white hover:bg-gbd-navy-dark disabled:opacity-50"
         >
           {busy ? "Signing in..." : "Sign in"}
         </button>

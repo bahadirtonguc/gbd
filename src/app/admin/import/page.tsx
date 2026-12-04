@@ -104,7 +104,7 @@ export default function ImportPage() {
 
   return (
     <Shell>
-      <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-600 dark:text-zinc-400">
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-gbd-grey">
         <li>Choose the member list (.xlsx). Columns: Ad, Soyad, Sirket, Unvan, Sehir, Telefon, E-posta, Uye no.</li>
         <li>Run the check. Nothing is saved; you get a report of what would happen.</li>
         <li>If the report looks right, import. Running the same file again is safe: Uye no is the key.</li>
@@ -128,7 +128,7 @@ export default function ImportPage() {
             <p className="text-red-600">Missing required columns: {sheet.missing.join(", ")}</p>
           )}
           {sheet.ignoredHeaders.length > 0 && (
-            <p className="text-zinc-600 dark:text-zinc-400">Ignored columns: {sheet.ignoredHeaders.join(", ")}</p>
+            <p className="text-gbd-grey">Ignored columns: {sheet.ignoredHeaders.join(", ")}</p>
           )}
           {sheet.phoneWarnings > 0 && (
             <p className="text-amber-700">
@@ -140,7 +140,7 @@ export default function ImportPage() {
             <button
               onClick={() => run(true)}
               disabled={!canImport || busy}
-              className="rounded border border-zinc-400 px-4 py-2 disabled:opacity-50"
+              className="rounded-md border border-gbd-navy px-4 py-2 font-semibold uppercase tracking-wide text-gbd-navy hover:bg-gbd-mist disabled:opacity-50"
             >
               {busy ? "Working..." : "1. Check (dry run)"}
             </button>
@@ -148,7 +148,7 @@ export default function ImportPage() {
               onClick={() => run(false)}
               disabled={!canImport || busy || !lastWasDryRun}
               title={lastWasDryRun ? "" : "Run the check first"}
-              className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+              className="rounded bg-gbd-navy px-4 py-2 font-semibold uppercase tracking-wide text-white hover:bg-gbd-navy-dark disabled:opacity-50"
             >
               2. Import
             </button>
@@ -166,7 +166,7 @@ export default function ImportPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-10">
-      <h1 className="text-2xl font-semibold">Member import</h1>
+      <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Member import</h1>
       {children}
     </main>
   );
@@ -179,7 +179,7 @@ function Report({ result }: { result: ImportResult }) {
   );
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">
+      <h2 className="text-xl font-bold uppercase tracking-wide text-gbd-navy">
         {result.dry_run ? "Check result (nothing saved)" : "Import finished"}
       </h2>
       <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-6">
@@ -193,7 +193,7 @@ function Report({ result }: { result: ImportResult }) {
       {interesting.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-300 dark:border-zinc-700">
+            <thead className="border-b border-gbd-line">
               <tr>
                 <th className="py-2 pr-3">Row</th>
                 <th className="py-2 pr-3">Uye no</th>
@@ -205,7 +205,7 @@ function Report({ result }: { result: ImportResult }) {
             </thead>
             <tbody>
               {interesting.map((r) => (
-                <tr key={r.row} className="border-b border-zinc-200 align-top dark:border-zinc-800">
+                <tr key={r.row} className="border-b border-gbd-line align-top">
                   <td className="py-2 pr-3">{r.row}</td>
                   <td className="py-2 pr-3">{r.uye_no}</td>
                   <td className="py-2 pr-3">{r.name}</td>
@@ -227,8 +227,8 @@ function Report({ result }: { result: ImportResult }) {
 
 function Stat({ label, value, danger }: { label: string; value: number; danger?: boolean }) {
   return (
-    <div className="rounded border border-zinc-200 p-3 dark:border-zinc-800">
-      <div className="text-zinc-500">{label}</div>
+    <div className="rounded-lg border border-gbd-line bg-gbd-mist/50 p-3">
+      <div className="text-gbd-grey">{label}</div>
       <div className={`text-xl font-semibold ${danger ? "text-red-600" : ""}`}>{value}</div>
     </div>
   );

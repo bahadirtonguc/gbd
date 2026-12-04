@@ -1,24 +1,20 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Brand palette taken from gbd.org.tr and the GBD logo */
+@theme {
+  --color-gbd-navy: #262e67;
+  --color-gbd-navy-dark: #1b2150;
+  --color-gbd-blue: #4c86ab;
+  --color-gbd-ink: #33373a;
+  --color-gbd-grey: #81898f;
+  --color-gbd-line: #e0e0e0;
+  --color-gbd-mist: #edf7ff;
+  --color-gbd-gold: #e8b808;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: "Urbanist", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: #ffffff;
+  color: var(--color-gbd-ink);
 }
