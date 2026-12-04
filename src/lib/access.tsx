@@ -60,7 +60,7 @@ export function Gate({
   need,
   children,
 }: {
-  need: "member" | "admin";
+  need: "account" | "member" | "admin";
   children: (state: Extract<AccessState, { status: "signed-in" }>) => React.ReactNode;
 }) {
   const state = useAccess();

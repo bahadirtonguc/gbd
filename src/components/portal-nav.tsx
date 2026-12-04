@@ -34,8 +34,11 @@ export const PORTAL_NAV: NavItem[] = [
   { href: "/portal/directory", label: "Member directory" },
   { href: "/portal/cv-bank", label: "CV bank" },
   { href: "/portal/ais", label: "Live AIS" },
+  { href: "/portal/weather", label: "Weather" },
   { href: "/portal/markets", label: "Markets & news" },
   { href: "/portal/distances", label: "Port distances" },
+  { href: "/portal/vessel-types", label: "Vessel sizes" },
+  { href: "/portal/glossary", label: "Abbreviations" },
   { href: "/portal/profile", label: "My profile" },
 ];
 

@@ -18,7 +18,12 @@ export const AIS_AREAS: { id: string; label: string; lat: number; lon: number; z
   { id: "eastmed", label: "Eastern Med", lat: 34.5, lon: 30.0, zoom: 6 },
 ];
 
-function vesselFinderUrl(a: (typeof AIS_AREAS)[number], height: number) {
+type Area = (typeof AIS_AREAS)[number];
+type Provider = "vesselfinder" | "marinetraffic";
+
+// VesselFinder rejects map URLs without `ra`, the address of the page the map is embedded in.
+function vesselFinderUrl(a: Area, height: number) {
+  const page = typeof window === "undefined" ? "https://gbd-portal.vercel.app/portal" : window.location.origin + window.location.pathname;
   const p = new URLSearchParams({
     zoom: String(a.zoom),
     lat: String(a.lat),
@@ -33,13 +38,21 @@ function vesselFinderUrl(a: (typeof AIS_AREAS)[number], height: number) {
     fleet_hide_old_positions: "false",
     clicktoact: "false",
     store_pos: "false",
-    ra: "",
+    ra: page,
   });
   return `https://www.vesselfinder.com/aismap?${p.toString()}`;
 }
 
+function marineTrafficUrl(a: Area) {
+  return (
+    `https://www.marinetraffic.com/en/ais/embed/zoom:${a.zoom}/centery:${a.lat}/centerx:${a.lon}` +
+    "/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:true/remember:false"
+  );
+}
+
 export function AisMap({ height = 460, compact = false }: { height?: number; compact?: boolean }) {
   const [areaId, setAreaId] = useState("bosphorus");
+  const [provider, setProvider] = useState<Provider>("vesselfinder");
   const area = AIS_AREAS.find((a) => a.id === areaId) ?? AIS_AREAS[0];
   const marineTraffic = `https://www.marinetraffic.com/en/ais/home/centerx:${area.lon}/centery:${area.lat}/zoom:${area.zoom}`;
 
@@ -59,7 +72,18 @@ export function AisMap({ height = 460, compact = false }: { height?: number; com
         </span>
       }
     >
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 inline-flex overflow-hidden rounded-md border border-gbd-navy text-xs font-bold uppercase">
+          {(["vesselfinder", "marinetraffic"] as Provider[]).map((p) => (
+            <button
+              key={p}
+              onClick={() => setProvider(p)}
+              className={`px-2.5 py-1 ${provider === p ? "bg-gbd-navy text-white" : "text-gbd-navy hover:bg-gbd-mist"}`}
+            >
+              {p === "vesselfinder" ? "VesselFinder" : "MarineTraffic"}
+            </button>
+          ))}
+        </span>
         {AIS_AREAS.map((a) => (
           <button
             key={a.id}
@@ -73,15 +97,18 @@ export function AisMap({ height = 460, compact = false }: { height?: number; com
         ))}
       </div>
       <iframe
-        key={area.id}
+        key={`${provider}-${area.id}`}
         title={`AIS map: ${area.label}`}
-        src={vesselFinderUrl(area, height)}
+        src={provider === "vesselfinder" ? vesselFinderUrl(area, height) : marineTrafficUrl(area)}
         className="w-full rounded-lg border border-gbd-line"
         style={{ height }}
         loading="lazy"
         referrerPolicy="strict-origin-when-cross-origin"
       />
-      <p className="mt-2 text-xs text-gbd-grey">Map and vessel data by VesselFinder.</p>
+      <p className="mt-2 text-xs text-gbd-grey">
+        Map and vessel data by {provider === "vesselfinder" ? "VesselFinder" : "MarineTraffic"}. If the map stays empty, switch provider
+        or open it on MarineTraffic.
+      </p>
     </Card>
   );
 }

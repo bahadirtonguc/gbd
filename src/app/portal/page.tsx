@@ -12,9 +12,13 @@ import { AisMap } from "@/components/dashboard/ais-map";
 import { Announcements, UpcomingEvents } from "@/components/dashboard/board";
 import { WeatherCard } from "@/components/dashboard/weather-card";
 import { DistanceTool } from "@/components/dashboard/distance-tool";
+import { WindyMap } from "@/components/dashboard/windy-map";
+import { Card } from "@/components/dashboard/card";
+import { ABBREVIATIONS } from "@/lib/reference/abbreviations";
+import { SEGMENTS } from "@/lib/reference/vessel-sizes";
 
 export default function DashboardPage() {
-  return <Gate need="member">{(state) => <Dashboard access={state.access} />}</Gate>;
+  return <Gate need="account">{(state) => <Dashboard access={state.access} />}</Gate>;
 }
 
 type Me = { first_name: string; kvkk_consent_at: string | null; is_listed: boolean; photo_path: string | null; bio: string | null };
@@ -39,6 +43,7 @@ function Dashboard({ access }: { access: Access }) {
       .then(({ data }) => setMe(data as Me | null));
   }, [access.member_id]);
 
+  const isMember = access.is_admin || access.is_active_member;
   const todo: string[] = [];
   if (me && !me.kvkk_consent_at) todo.push("give your KVKK consent");
   if (me && me.kvkk_consent_at && !me.is_listed) todo.push("choose to appear in the directory");
@@ -67,8 +72,8 @@ function Dashboard({ access }: { access: Access }) {
           </div>
           <div className="flex flex-wrap gap-2">
             {[
-              ["/portal/directory", "Find a member"],
-              ["/portal/cv-bank", "CV bank"],
+              ...(isMember ? [["/portal/directory", "Find a member"], ["/portal/cv-bank", "CV bank"]] : []),
+              ["/portal/glossary", "Abbreviations"],
               ["/portal/distances", "Port distances"],
               ...(access.is_admin ? [["/admin", "Admin"]] : []),
             ].map(([href, label]) => (
@@ -88,29 +93,88 @@ function Dashboard({ access }: { access: Access }) {
           </p>
         )}
 
+        {!isMember && (
+          <p className="rounded-lg border-l-4 border-gbd-blue bg-gbd-mist px-4 py-3 text-sm">
+            Your account is not linked to a GBD member record yet, so the member directory, CV bank, announcements and
+            freight indices are hidden. Sign up with the e-mail address GBD has on file for you, or contact GBD.
+          </p>
+        )}
+
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <AisMap compact height={430} />
+            <AisMap compact height={440} />
           </div>
-          <Announcements />
+          {isMember ? <Announcements /> : <QuickReference />}
 
           <FxCard />
-          <IndicesCard />
+          {isMember ? <IndicesCard /> : <QuickReference sizesOnly />}
           <WorldClocks />
+
+          <div className="lg:col-span-2">
+            <WindyMap compact height={420} />
+          </div>
+          <WeatherCard />
 
           <div className="lg:col-span-2">
             <NewsList limit={10} />
           </div>
           <div className="space-y-6">
-            <UpcomingEvents />
-            <DistanceTool compact />
+            {isMember && <UpcomingEvents />}
+            {isMember && <QuickReference />}
           </div>
 
           <div className="lg:col-span-3">
-            <WeatherCard />
+            <DistanceTool />
           </div>
         </div>
       </main>
     </>
+  );
+}
+
+// Shortcuts to the reference pages, with a term of the day.
+function QuickReference({ sizesOnly = false }: { sizesOnly?: boolean }) {
+  const now = useNow();
+  const day = now ? Math.floor(now / 86400000) : 0;
+  const term = ABBREVIATIONS[day % ABBREVIATIONS.length];
+  if (sizesOnly) {
+    const dry = SEGMENTS[0].classes.filter((c) => ["Handysize", "Supramax", "Kamsarmax", "Capesize"].includes(c.name));
+    const wet = SEGMENTS[1].classes.filter((c) => ["MR (Medium Range)", "Aframax / LR2", "Suezmax", "VLCC"].includes(c.name));
+    return (
+      <Card title="Vessel sizes" action={<Link href="/portal/vessel-types" className="text-gbd-blue hover:underline">All classes</Link>}>
+        <ul className="space-y-1.5 text-sm">
+          {[...dry, ...wet].map((c) => (
+            <li key={c.name} className="flex justify-between gap-3 border-b border-gbd-line/70 pb-1">
+              <span className="font-semibold text-gbd-navy">{c.name}</span>
+              <span className="tabular-nums text-gbd-grey">{(c.min / 1000).toFixed(0)}-{(c.max / 1000).toFixed(0)}k dwt</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    );
+  }
+  return (
+    <Card title="Reference">
+      {now && (
+        <div className="mb-4 rounded-lg bg-gbd-navy p-4 text-white">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-gbd-gold">Term of the day</p>
+          <p className="text-xl font-extrabold">{term.abbr}</p>
+          <p className="text-sm">{term.meaning}</p>
+          {term.note && <p className="mt-1 text-xs text-white/70">{term.note}</p>}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        {[
+          ["/portal/glossary", "Abbreviations"],
+          ["/portal/vessel-types", "Vessel sizes"],
+          ["/portal/distances", "Port distances"],
+          ["/portal/weather", "Weather map"],
+        ].map(([href, label]) => (
+          <Link key={href} href={href} className="rounded-md border border-gbd-line px-3 py-2 font-semibold text-gbd-navy hover:border-gbd-blue">
+            {label}
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }

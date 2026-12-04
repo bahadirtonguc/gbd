@@ -9,7 +9,7 @@ import { WorldClocks } from "@/components/dashboard/clocks";
 
 export default function MarketsPage() {
   return (
-    <Gate need="member">
+    <Gate need="account">
       {() => (
         <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
           <h1 className="text-3xl font-light uppercase text-gbd-navy">

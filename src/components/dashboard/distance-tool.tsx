@@ -5,6 +5,7 @@ import type { DistanceResult, PortHit } from "@/lib/feeds/distance";
 import { inputClass, primaryButton } from "@/components/form";
 import { Card, Muted } from "./card";
 import { fmtNumber } from "./format";
+import { RouteMap } from "./route-map";
 
 const AVOID = [
   { id: "suez", label: "Suez" },
@@ -78,27 +79,6 @@ function PortPicker({ label, value, onChange }: { label: string; value: PortHit 
         </ul>
       )}
     </label>
-  );
-}
-
-// A small route sketch: the route line on a plain lat/lon grid.
-function RouteSketch({ path }: { path: [number, number][] }) {
-  const lons = path.map((p) => p[0]);
-  const lats = path.map((p) => p[1]);
-  const pad = 3;
-  const minX = Math.min(...lons) - pad, maxX = Math.max(...lons) + pad;
-  const minY = Math.min(...lats) - pad, maxY = Math.max(...lats) + pad;
-  const w = 600, h = Math.max(160, Math.min(360, (600 * (maxY - minY)) / (maxX - minX || 1)));
-  const x = (lon: number) => ((lon - minX) / (maxX - minX || 1)) * w;
-  const y = (lat: number) => h - ((lat - minY) / (maxY - minY || 1)) * h;
-  const d = path.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
-  const [s, e] = [path[0], path[path.length - 1]];
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full rounded-lg bg-gbd-mist">
-      <path d={d} fill="none" stroke="#262e67" strokeWidth="2.5" strokeLinejoin="round" />
-      <circle cx={x(s[0])} cy={y(s[1])} r="6" fill="#e8b808" stroke="#262e67" strokeWidth="2" />
-      <circle cx={x(e[0])} cy={y(e[1])} r="6" fill="#4c86ab" stroke="#262e67" strokeWidth="2" />
-    </svg>
   );
 }
 
@@ -179,7 +159,7 @@ export function DistanceTool({ compact = false }: { compact?: boolean }) {
               {result.passages.map((p) => PASSAGE_NAMES[p] ?? p).join(", ")}
             </p>
           )}
-          {!compact && <RouteSketch path={result.path} />}
+          {!compact && <RouteMap path={result.path} from={result.from.name} to={result.to.name} />}
         </div>
       )}
       {!result && !error && <Muted>{compact ? "" : "Distances follow the Eurostat maritime network. Use them for estimates only, not for navigation or laytime."}</Muted>}
