@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AuthNav } from "@/components/auth-nav";
 
 export function SiteHeader() {
   return (
@@ -15,15 +16,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="ml-auto flex items-center gap-6 text-sm font-semibold uppercase tracking-wide">
-          <Link href="/admin/import" className="text-gbd-ink hover:text-gbd-blue">
-            Member import
-          </Link>
-          <Link
-            href="/login"
-            className="rounded-md bg-gbd-navy px-4 py-2 text-white hover:bg-gbd-navy-dark"
-          >
-            Sign in
-          </Link>
+          <AuthNav />
         </nav>
       </div>
     </header>

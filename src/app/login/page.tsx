@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { AuthCard, Field, Message, inputClass, primaryButton } from "@/components/form";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,51 +17,60 @@ export default function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
-    setBusy(false);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      setError(error.message);
+      setBusy(false);
+      setError(
+        error.message === "Email not confirmed"
+          ? "Please confirm your e-mail first: open the link we sent you."
+          : "E-mail or password is incorrect.",
+      );
       return;
     }
-    router.push("/admin/import");
+    await supabase.rpc("link_my_member");
+    const { data: access } = await supabase.rpc("my_access");
+    const onlyAdmin = access?.is_admin && !access?.member_id;
+    router.push(onlyAdmin ? "/admin" : "/portal");
     router.refresh();
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-gbd-mist/40 px-6 py-16">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-gbd-line bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Sign in</h1>
-        <label className="block">
-          <span className="text-sm text-gbd-grey">E-mail</span>
+    <AuthCard title="Members only">
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Field label="E-mail">
           <input
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gbd-line bg-white px-3 py-2 focus:border-gbd-blue focus:outline-none"
+            className={inputClass}
           />
-        </label>
-        <label className="block">
-          <span className="text-sm text-gbd-grey">Password</span>
+        </Field>
+        <Field label="Password">
           <input
             type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gbd-line bg-white px-3 py-2 focus:border-gbd-blue focus:outline-none"
+            className={inputClass}
           />
-        </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-md bg-gbd-navy px-4 py-2 font-semibold uppercase tracking-wide text-white hover:bg-gbd-navy-dark disabled:opacity-50"
-        >
+        </Field>
+        {error && <Message kind="error">{error}</Message>}
+        <button type="submit" disabled={busy} className={`w-full ${primaryButton}`}>
           {busy ? "Signing in..." : "Sign in"}
         </button>
       </form>
-    </main>
+      <div className="flex justify-between text-sm">
+        <Link href="/forgot-password" className="text-gbd-blue hover:underline">
+          Forgot password?
+        </Link>
+        <Link href="/register" className="text-gbd-blue hover:underline">
+          Create account
+        </Link>
+      </div>
+    </AuthCard>
   );
 }
