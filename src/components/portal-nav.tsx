@@ -39,6 +39,7 @@ export const PORTAL_NAV: NavItem[] = [
   { href: "/portal/distances", label: "Port distances" },
   { href: "/portal/vessel-types", label: "Vessel sizes" },
   { href: "/portal/glossary", label: "Abbreviations" },
+  { href: "/portal/incoterms", label: "Incoterms" },
   { href: "/portal/profile", label: "My profile" },
 ];
 

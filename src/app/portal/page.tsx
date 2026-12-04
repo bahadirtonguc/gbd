@@ -169,6 +169,8 @@ function QuickReference({ sizesOnly = false }: { sizesOnly?: boolean }) {
           ["/portal/vessel-types", "Vessel sizes"],
           ["/portal/distances", "Port distances"],
           ["/portal/weather", "Weather map"],
+          ["/portal/incoterms", "Incoterms 2020"],
+          ["/portal/ais", "Live AIS"],
         ].map(([href, label]) => (
           <Link key={href} href={href} className="rounded-md border border-gbd-line px-3 py-2 font-semibold text-gbd-navy hover:border-gbd-blue">
             {label}

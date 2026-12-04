@@ -1,0 +1,183 @@
+// Incoterms® 2020 (ICC). Summary for quick reference; the ICC text governs.
+
+export type Party = "Seller" | "Buyer" | "-";
+
+export type Incoterm = {
+  code: string;
+  name: string;
+  mode: "Any mode" | "Sea and inland waterway";
+  group: "E" | "F" | "C" | "D";
+  risk: string; // where risk passes from seller to buyer
+  exportClearance: Party;
+  mainCarriage: Party;
+  insurance: Party; // who must insure (no one if "-")
+  unloading: Party; // unloading at destination
+  importClearance: Party;
+  vessel: Party; // who fixes the ship
+  notes: string;
+};
+
+export const INCOTERMS: Incoterm[] = [
+  {
+    code: "EXW",
+    name: "Ex Works",
+    mode: "Any mode",
+    group: "E",
+    risk: "When the goods are placed at the buyer's disposal at the seller's premises, not loaded.",
+    exportClearance: "Buyer",
+    mainCarriage: "Buyer",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Buyer",
+    notes: "Minimum obligation for the seller. Awkward for exports because the buyer must clear goods out of the seller's country; FCA is usually better.",
+  },
+  {
+    code: "FCA",
+    name: "Free Carrier",
+    mode: "Any mode",
+    group: "F",
+    risk: "When the goods are delivered to the carrier nominated by the buyer, at the named place.",
+    exportClearance: "Seller",
+    mainCarriage: "Buyer",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Buyer",
+    notes: "Recommended instead of FOB for containers. 2020 change: the parties can agree that the buyer's carrier issues an on-board bill of lading to the seller.",
+  },
+  {
+    code: "CPT",
+    name: "Carriage Paid To",
+    mode: "Any mode",
+    group: "C",
+    risk: "When the goods are handed to the first carrier, although the seller pays carriage to the named destination.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Seller",
+    notes: "Two critical points: risk passes at origin, cost passes at destination.",
+  },
+  {
+    code: "CIP",
+    name: "Carriage and Insurance Paid To",
+    mode: "Any mode",
+    group: "C",
+    risk: "When the goods are handed to the first carrier.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "Seller",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Seller",
+    notes: "2020 change: the seller must buy all-risks cover (Institute Cargo Clauses A), at least 110% of the contract value.",
+  },
+  {
+    code: "DAP",
+    name: "Delivered At Place",
+    mode: "Any mode",
+    group: "D",
+    risk: "When the goods arrive at the named place, ready for unloading.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Seller",
+    notes: "If the named place is a port, the seller's voyage charter terms (laytime, demurrage at discharge) should match the sale contract.",
+  },
+  {
+    code: "DPU",
+    name: "Delivered at Place Unloaded",
+    mode: "Any mode",
+    group: "D",
+    risk: "When the goods are unloaded at the named place.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "-",
+    unloading: "Seller",
+    importClearance: "Buyer",
+    vessel: "Seller",
+    notes: "Replaced DAT (Delivered At Terminal) in 2020. The only Incoterm where the seller must unload.",
+  },
+  {
+    code: "DDP",
+    name: "Delivered Duty Paid",
+    mode: "Any mode",
+    group: "D",
+    risk: "When the goods arrive at the named place, cleared for import, ready for unloading.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Seller",
+    vessel: "Seller",
+    notes: "Maximum obligation for the seller, including import duties and taxes in the buyer's country.",
+  },
+  {
+    code: "FAS",
+    name: "Free Alongside Ship",
+    mode: "Sea and inland waterway",
+    group: "F",
+    risk: "When the goods are placed alongside the vessel (on the quay or a barge) at the named port of shipment.",
+    exportClearance: "Seller",
+    mainCarriage: "Buyer",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Buyer",
+    notes: "Used for bulk and heavy-lift cargo. The buyer's ship loads the cargo.",
+  },
+  {
+    code: "FOB",
+    name: "Free On Board",
+    mode: "Sea and inland waterway",
+    group: "F",
+    risk: "When the goods are on board the vessel nominated by the buyer at the named port of shipment.",
+    exportClearance: "Seller",
+    mainCarriage: "Buyer",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Buyer",
+    notes: "Classic bulk term. The buyer charters the ship and nominates it within the laycan; the seller loads. Align loading rates, laytime and demurrage in the sale contract with the buyer's charter party.",
+  },
+  {
+    code: "CFR",
+    name: "Cost and Freight",
+    mode: "Sea and inland waterway",
+    group: "C",
+    risk: "When the goods are on board the vessel at the port of shipment, although the seller pays freight to the named port of destination.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "-",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Seller",
+    notes: "The seller charters the ship. The buyer carries the risk during the voyage and usually pays discharge costs and demurrage at destination under the sale contract.",
+  },
+  {
+    code: "CIF",
+    name: "Cost, Insurance and Freight",
+    mode: "Sea and inland waterway",
+    group: "C",
+    risk: "When the goods are on board the vessel at the port of shipment.",
+    exportClearance: "Seller",
+    mainCarriage: "Seller",
+    insurance: "Seller",
+    unloading: "Buyer",
+    importClearance: "Buyer",
+    vessel: "Seller",
+    notes: "As CFR, plus the seller insures the cargo for the buyer: minimum cover (Institute Cargo Clauses C), at least 110% of the contract value.",
+  },
+];
+
+export const INCOTERM_TIPS: string[] = [
+  "Incoterms govern the sale contract between seller and buyer, not the charter party. Make sure the two match: laycan, loading and discharge rates, laytime, demurrage.",
+  "Always name the place or port precisely, with the version: for example \"FOB Iskenderun, Incoterms® 2020\".",
+  "F terms (FCA, FAS, FOB): the buyer fixes the ship. C and D terms: the seller fixes the ship.",
+  "FAS, FOB, CFR and CIF are for sea and inland waterway only. For containers handed to a terminal, use FCA, CPT or CIP.",
+  "Incoterms do not cover transfer of title, payment terms or what happens on breach of contract.",
+];
