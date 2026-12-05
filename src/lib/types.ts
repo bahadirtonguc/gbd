@@ -18,4 +18,17 @@ export type DirectoryEntry = {
   company_city: string | null;
   title: string | null;
   areas: string[];
+  headline: string | null;
+  whatsapp: string | null;
+  telegram: string | null;
+  wechat: string | null;
+  signal: string | null;
+  teams: string | null;
+  skype: string | null;
+  website_url: string | null;
+  office_address: string | null;
+  languages: string[];
+  segments: string[];
+  in_shipping_since: number | null;
+  preferred_contact: string | null;
 };

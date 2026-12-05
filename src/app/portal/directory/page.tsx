@@ -7,6 +7,7 @@ import { inputClass, primaryButton, secondaryButton } from "@/components/form";
 import type { ActivityArea, DirectoryEntry } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
 import { PHOTO_BUCKET, useSignedUrls } from "@/lib/storage";
+import { contactLinks, downloadVcard, vcard } from "@/lib/contact";
 
 function fetchMembers(q: string, c: string, a: string) {
   return createClient().rpc("search_members", {
@@ -80,7 +81,7 @@ function Directory({ email }: { email: string }) {
 
       <form onSubmit={onSubmit} className="grid gap-4 rounded-xl border border-gbd-line bg-gbd-mist/40 p-5 md:grid-cols-4">
         <label className="block md:col-span-2">
-          <span className="text-sm font-medium text-gbd-grey">Name, company or title</span>
+          <span className="text-sm font-medium text-gbd-grey">Name, company, title, segment or language</span>
           <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="e.g. Deniz Shipping" />
         </label>
         <label className="block">
@@ -122,11 +123,16 @@ function Directory({ email }: { email: string }) {
 
 function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
   const city = m.city ?? m.company_city;
+  const links = contactLinks(m);
+  const years = m.in_shipping_since ? new Date().getFullYear() - m.in_shipping_since : null;
+  const web = m.website_url && /^https?:\/\//i.test(m.website_url) ? m.website_url : null;
+  const linkedin = m.linkedin_url && /^https?:\/\//i.test(m.linkedin_url) ? m.linkedin_url : null;
   return (
     <article className="flex gap-4 rounded-xl border border-gbd-line p-5">
       <Avatar url={photo} first={m.first_name} last={m.last_name} />
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1">
         <h2 className="text-lg font-bold text-gbd-navy">{m.first_name} {m.last_name}</h2>
+        {m.headline && <p className="text-sm font-semibold text-gbd-ink">{m.headline}</p>}
         {(m.title || m.company_name) && (
           <p className="text-gbd-ink">
             {m.title}
@@ -134,21 +140,48 @@ function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
             {m.company_name && <span className="font-semibold">{m.company_name}</span>}
           </p>
         )}
-        {city && <p className="text-sm text-gbd-grey">{city}</p>}
-        {m.areas.length > 0 && (
+        <p className="text-sm text-gbd-grey">
+          {[city, years !== null && years >= 0 ? `${years} years in shipping` : null, m.languages.length ? m.languages.join(", ") : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {(m.segments.length > 0 || m.areas.length > 0) && (
           <div className="flex flex-wrap gap-1 pt-1">
+            {m.segments.map((a) => (
+              <span key={`s-${a}`} className="rounded-full bg-gbd-navy px-2 py-0.5 text-xs font-semibold text-white">{a}</span>
+            ))}
             {m.areas.map((a) => (
               <span key={a} className="rounded-full bg-gbd-mist px-2 py-0.5 text-xs font-semibold text-gbd-navy">{a}</span>
             ))}
           </div>
         )}
-        <div className="space-y-0.5 pt-1 text-sm">
-          {m.email && <a href={`mailto:${m.email}`} className="block text-gbd-blue hover:underline">{m.email}</a>}
-          {m.mobile && <a href={`tel:${m.mobile}`} className="block text-gbd-blue hover:underline">{m.mobile}</a>}
-          {m.phone && <a href={`tel:${m.phone}`} className="block text-gbd-blue hover:underline">{m.phone}</a>}
-          {m.linkedin_url && /^https?:\/\//i.test(m.linkedin_url) && (
-            <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="block text-gbd-blue hover:underline">LinkedIn</a>
-          )}
+        {links.length > 0 && (
+          <ul className="grid gap-x-4 gap-y-0.5 pt-2 text-sm sm:grid-cols-2">
+            {links.map((l) => (
+              <li key={l.key} className="min-w-0 truncate">
+                <span className="text-xs text-gbd-grey">
+                  {l.label}
+                  {m.preferred_contact === l.key && <span className="ml-1 rounded bg-gbd-gold px-1 text-[10px] font-bold uppercase text-gbd-navy">preferred</span>}
+                  :{" "}
+                </span>
+                {l.href ? (
+                  <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="text-gbd-blue hover:underline">
+                    {l.value}
+                  </a>
+                ) : (
+                  <span>{l.value}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {m.office_address && <p className="whitespace-pre-line pt-1 text-xs text-gbd-grey">{m.office_address}</p>}
+        <div className="flex flex-wrap gap-x-4 pt-1 text-sm font-semibold">
+          {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">LinkedIn</a>}
+          {web && <a href={web} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">Website</a>}
+          <button type="button" onClick={() => downloadVcard(`${m.first_name}-${m.last_name}`, vcard(m))} className="text-gbd-blue hover:underline">
+            Save contact (vCard)
+          </button>
         </div>
         {m.bio && <p className="whitespace-pre-line pt-2 text-sm text-gbd-ink">{m.bio}</p>}
       </div>

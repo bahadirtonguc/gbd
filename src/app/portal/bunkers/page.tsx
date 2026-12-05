@@ -2,7 +2,7 @@
 
 import { Gate } from "@/lib/access";
 import { Card, Muted } from "@/components/dashboard/card";
-import { BunkerCalculator, BunkerTable, useBunkerPrices } from "@/components/dashboard/bunker-board";
+import { BunkerCalculator, BunkerTable, FeedNote, useBunkerPrices } from "@/components/dashboard/bunker-board";
 import { fmtDate } from "@/components/dashboard/format";
 import { BUNKER_GRADES, GRADE_INFO } from "@/lib/reference/bunkers";
 
@@ -12,7 +12,7 @@ export default function BunkersPage() {
 
 function Bunkers() {
   const rows = useBunkerPrices();
-  const latest = rows?.[0]?.as_of;
+  const latest = rows?.reduce<string | undefined>((m, r) => (!m || r.as_of > m ? r.as_of : m), undefined);
   return (
     <main className="mx-auto w-full max-w-7xl space-y-4 px-6 py-8">
       <h1 className="text-3xl font-light uppercase text-gbd-navy">
@@ -23,7 +23,7 @@ function Bunkers() {
           {!rows ? (
             <Muted>Loading...</Muted>
           ) : rows.length === 0 ? (
-            <Muted>No bunker prices entered yet. GBD admins add them.</Muted>
+            <Muted>No bunker prices available right now.</Muted>
           ) : (
             <BunkerTable rows={rows} />
           )}
@@ -34,8 +34,11 @@ function Bunkers() {
                 <dd className="inline">{GRADE_INFO[g]}</dd>
               </div>
             ))}
-            <p className="pt-2">
-              Indicative prices for information, entered by GBD. Change is since the previous entry; red means more
+            <div className="pt-2">
+              <FeedNote />
+            </div>
+            <p className="pt-1">
+              Indicative prices for information only. Change is since the previous entry; red means more
               expensive. Ask your bunker supplier for a firm quote.
             </p>
           </dl>

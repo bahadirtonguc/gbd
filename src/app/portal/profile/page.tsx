@@ -7,6 +7,7 @@ import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/co
 import type { ActivityArea } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
 import { CV_BUCKET, PHOTO_BUCKET, openPrivateFile, useSignedUrls } from "@/lib/storage";
+import { CONTACT_LABELS, LANGUAGE_OPTIONS, SEGMENT_OPTIONS } from "@/lib/contact";
 
 // Version of the KVKK consent text the member agreed to. Change it whenever
 // the text below changes, so it is clear which text each member accepted.
@@ -32,6 +33,18 @@ type Member = {
   cv_shared: boolean;
   cv_updated_at: string | null;
   open_to_work: boolean;
+  whatsapp: string | null;
+  telegram: string | null;
+  wechat: string | null;
+  signal: string | null;
+  teams: string | null;
+  skype: string | null;
+  website_url: string | null;
+  office_address: string | null;
+  languages: string[];
+  segments: string[];
+  in_shipping_since: number | null;
+  preferred_contact: string | null;
 };
 
 type Affiliation = {
@@ -112,13 +125,18 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
   const photoUrl = useSignedUrls(PHOTO_BUCKET, [member.photo_path])[member.photo_path ?? ""] ?? null;
   const [uploading, setUploading] = useState<string | null>(null);
 
-  async function upload(kind: "photo" | "cv", file: File | undefined) {
-    if (!file) return;
+  async function upload(kind: "photo" | "cv", picked: File | undefined) {
+    if (!picked) return;
+    let file: File = picked;
+    if (kind === "photo") {
+      // Phone photos are large: shrink to at most 800 px as JPEG before uploading.
+      const small = await shrinkPhoto(picked);
+      if (!small) return setStatus({ kind: "error", text: "This photo format cannot be read. Please use a JPG or PNG." });
+      file = small;
+    }
     const limit = kind === "photo" ? 2 : 5;
     if (file.size > limit * 1024 * 1024) return setStatus({ kind: "error", text: `The file is larger than ${limit} MB.` });
     if (kind === "cv" && file.type !== "application/pdf") return setStatus({ kind: "error", text: "Please upload your CV as a PDF." });
-    if (kind === "photo" && !["image/jpeg", "image/png", "image/webp"].includes(file.type))
-      return setStatus({ kind: "error", text: "Please use a JPG, PNG or WebP photo." });
     setUploading(kind);
     setStatus(null);
     const supabase = createClient();
@@ -162,6 +180,15 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
     if (linkedin && !/^https?:\/\//i.test(linkedin)) {
       return setStatus({ kind: "error", text: "LinkedIn address must start with https://" });
     }
+    const website = member.website_url?.trim() || null;
+    if (website && !/^https?:\/\//i.test(website)) {
+      return setStatus({ kind: "error", text: "Website must start with https://" });
+    }
+    const since = member.in_shipping_since ? Number(member.in_shipping_since) : null;
+    if (since !== null && (!Number.isInteger(since) || since < 1950 || since > new Date().getFullYear())) {
+      return setStatus({ kind: "error", text: "In shipping since: enter a year, e.g. 2005." });
+    }
+    const t = (v: string | null) => v?.trim() || null;
     setBusy(true);
     setStatus(null);
     const supabase = createClient();
@@ -174,6 +201,18 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
         city: member.city?.trim() || null,
         bio: member.bio?.trim() || null,
         linkedin_url: linkedin,
+        whatsapp: t(member.whatsapp),
+        telegram: t(member.telegram),
+        wechat: t(member.wechat),
+        signal: t(member.signal),
+        teams: t(member.teams),
+        skype: t(member.skype),
+        website_url: website,
+        office_address: t(member.office_address),
+        languages: member.languages,
+        segments: member.segments,
+        in_shipping_since: since,
+        preferred_contact: member.preferred_contact || null,
         headline: member.headline?.trim().slice(0, 160) || null,
         open_to_work: member.open_to_work,
         cv_shared: consent && member.is_listed && !!member.cv_path && member.cv_shared,
@@ -212,7 +251,7 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
           <Avatar url={photoUrl} first={member.first_name} last={member.last_name} size={88} />
           <label className="cursor-pointer text-xs font-semibold text-gbd-blue hover:underline">
             {uploading === "photo" ? "Uploading..." : member.photo_path ? "Change photo" : "Add photo"}
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+            <input type="file" accept="image/*" className="hidden"
               onChange={(e) => upload("photo", e.target.files?.[0])} />
           </label>
           {member.photo_path && (
@@ -272,6 +311,58 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
             <input value={member.phone ?? ""} onChange={(e) => set("phone", e.target.value)} className={inputClass} />
           </Field>
         </div>
+        <fieldset className="space-y-4 rounded-lg border border-gbd-line p-4">
+          <legend className="px-1 text-sm font-bold uppercase tracking-wide text-gbd-navy">Messaging</legend>
+          <p className="text-xs text-gbd-grey">
+            WhatsApp, Telegram, Signal and WeChat follow your phone privacy setting below; Teams and Skype follow your
+            e-mail setting.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="WhatsApp" hint="Number with country code, e.g. +90 532 123 45 67">
+              <input value={member.whatsapp ?? ""} onChange={(e) => set("whatsapp", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Microsoft Teams" hint="Your Teams sign-in e-mail">
+              <input value={member.teams ?? ""} onChange={(e) => set("teams", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Telegram" hint="@username or number">
+              <input value={member.telegram ?? ""} onChange={(e) => set("telegram", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Skype">
+              <input value={member.skype ?? ""} onChange={(e) => set("skype", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="WeChat ID">
+              <input value={member.wechat ?? ""} onChange={(e) => set("wechat", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Signal" hint="Number with country code">
+              <input value={member.signal ?? ""} onChange={(e) => set("signal", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Preferred way to reach me">
+              <select value={member.preferred_contact ?? ""} onChange={(e) => set("preferred_contact", e.target.value || null)} className={inputClass}>
+                <option value="">No preference</option>
+                {Object.entries(CONTACT_LABELS).map(([k, label]) => (
+                  <option key={k} value={k}>{label}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+        </fieldset>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Website" hint="https://...">
+            <input value={member.website_url ?? ""} onChange={(e) => set("website_url", e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="In shipping since" hint="Year, e.g. 2005">
+            <input inputMode="numeric" maxLength={4} value={member.in_shipping_since ?? ""}
+              onChange={(e) => set("in_shipping_since", e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null)} className={inputClass} />
+          </Field>
+        </div>
+        <Field label="Office address">
+          <textarea rows={2} maxLength={300} value={member.office_address ?? ""} onChange={(e) => set("office_address", e.target.value)} className={inputClass} />
+        </Field>
+
+        <ChipField label="Segments I work in" options={SEGMENT_OPTIONS} value={member.segments} onChange={(v) => set("segments", v)} />
+        <ChipField label="Languages" options={LANGUAGE_OPTIONS} value={member.languages} onChange={(v) => set("languages", v)} allowOther />
+
         <Field label="Short bio" hint="A few lines about your experience. Members see this in the directory.">
           <textarea rows={5} value={member.bio ?? ""} onChange={(e) => set("bio", e.target.value)} className={inputClass} />
         </Field>
@@ -368,4 +459,51 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
       </form>
     </main>
   );
+}
+
+// Toggle buttons for a list of options, with an optional free-text entry.
+function ChipField({ label, options, value, onChange, allowOther = false }: {
+  label: string; options: string[]; value: string[]; onChange: (v: string[]) => void; allowOther?: boolean;
+}) {
+  const [other, setOther] = useState("");
+  const all = [...options, ...value.filter((v) => !options.includes(v))];
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium text-gbd-grey">{label}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {all.map((o) => {
+          const on = value.includes(o);
+          return (
+            <button key={o} type="button" onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])}
+              className={`rounded-full border px-3 py-1 text-sm ${on ? "border-gbd-navy bg-gbd-navy text-white" : "border-gbd-line text-gbd-ink hover:border-gbd-blue"}`}>
+              {o}
+            </button>
+          );
+        })}
+        {allowOther && (
+          <span className="flex items-center gap-1">
+            <input value={other} onChange={(e) => setOther(e.target.value)} placeholder="Other" maxLength={30}
+              className="w-28 rounded-full border border-gbd-line px-3 py-1 text-sm" />
+            <button type="button" onClick={() => { const v = other.trim(); if (v && !value.includes(v)) onChange([...value, v]); setOther(""); }}
+              className="text-sm font-semibold text-gbd-blue">Add</button>
+          </span>
+        )}
+      </div>
+    </fieldset>
+  );
+}
+
+async function shrinkPhoto(file: File, max = 800): Promise<File | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : null;
+  } catch {
+    return null;
+  }
 }

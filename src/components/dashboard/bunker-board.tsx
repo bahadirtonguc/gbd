@@ -2,24 +2,43 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { BUNKER_GRADES, BUNKER_PORTS, GRADE_INFO, type BunkerGrade } from "@/lib/reference/bunkers";
+import { BUNKER_FEED_PORT, BUNKER_FEED_SOURCE, BUNKER_GRADES, BUNKER_PORTS, GRADE_INFO, type BunkerGrade, type FeedRow } from "@/lib/reference/bunkers";
 import { inputClass } from "@/components/form";
 import { Card, Muted } from "./card";
 import { fmtDate, fmtNumber } from "./format";
 
 export type BunkerRow = { id: number; port: string; grade: BunkerGrade; as_of: string; price: number };
 
+// Prices GBD admins entered, plus the automatic world average (USDA feed).
 export function useBunkerPrices(limit = 1500) {
   const [rows, setRows] = useState<BunkerRow[] | null>(null);
   useEffect(() => {
-    createClient()
+    const own = createClient()
       .from("bunker_prices")
       .select("id, port, grade, as_of, price")
       .order("as_of", { ascending: false })
       .limit(limit)
-      .then(({ data }) => setRows((data as BunkerRow[]) ?? []));
+      .then(({ data }) => (data as BunkerRow[]) ?? []);
+    const feed = fetch("/api/feeds/bunkers")
+      .then((r) => (r.ok ? (r.json() as Promise<FeedRow[]>) : []))
+      .catch(() => [] as FeedRow[]);
+    Promise.all([own, feed]).then(([a, b]) =>
+      setRows([...a, ...b.map((r, i) => ({ id: -1 - i, port: BUNKER_FEED_PORT, grade: r.grade, as_of: r.as_of, price: r.price }))]),
+    );
   }, [limit]);
   return rows;
+}
+
+export function FeedNote() {
+  return (
+    <p className="text-xs text-gbd-grey">
+      {BUNKER_FEED_PORT}: automatic daily average of 20 major bunkering ports (HSFO = IFO 380), source{" "}
+      <a href={BUNKER_FEED_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline">
+        {BUNKER_FEED_SOURCE.label}
+      </a>
+      . Other ports are entered by GBD.
+    </p>
+  );
 }
 
 // Newest first, per port and grade.
@@ -34,8 +53,8 @@ export function seriesOf(rows: BunkerRow[]) {
 
 function ports(rows: BunkerRow[]) {
   const known = BUNKER_PORTS.map((p) => p.port);
-  const extra = [...new Set(rows.map((r) => r.port))].filter((p) => !known.includes(p)).sort();
-  return [...known, ...extra].filter((p) => rows.some((r) => r.port === p));
+  const extra = [...new Set(rows.map((r) => r.port))].filter((p) => !known.includes(p) && p !== BUNKER_FEED_PORT).sort();
+  return [...known, ...extra, BUNKER_FEED_PORT].filter((p) => rows.some((r) => r.port === p));
 }
 
 function Spark({ values }: { values: number[] }) {
@@ -92,7 +111,7 @@ export function BunkerTable({ rows, grades = [...BUNKER_GRADES], spark = true }:
             const last = grades.map((g) => s.get(`${port}|${g}`)?.[0]?.as_of).filter(Boolean).sort().pop();
             return (
               <tr key={port} className="border-t border-gbd-line/70">
-                <td className="py-1.5 font-semibold text-gbd-navy">{port}</td>
+                <td className={`py-1.5 font-semibold ${port === BUNKER_FEED_PORT ? "text-gbd-blue" : "text-gbd-navy"}`}>{port}</td>
                 {grades.map((g) => (
                   <td key={g} className="py-1.5 pl-3 text-right">
                     <Cell series={s.get(`${port}|${g}`)} spark={spark} />
@@ -115,9 +134,9 @@ export function BunkerCard() {
       {!rows ? (
         <Muted>Loading...</Muted>
       ) : rows.length === 0 ? (
-        <Muted>No bunker prices entered yet. GBD admins add them.</Muted>
+        <Muted>No bunker prices available right now.</Muted>
       ) : (
-        <BunkerTable rows={rows} grades={["VLSFO", "MGO"]} spark={false} />
+        <BunkerTable rows={rows} grades={["VLSFO", "HSFO", "MGO"]} spark={false} />
       )}
     </Card>
   );

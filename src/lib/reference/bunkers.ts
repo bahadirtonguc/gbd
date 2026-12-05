@@ -24,3 +24,11 @@ export const BUNKER_PORTS: { port: string; group: "Turkey" | "Mediterranean" | "
   { port: "Fujairah", group: "Hubs" },
   { port: "Singapore", group: "Hubs" },
 ];
+
+// Automatic world average series (see src/lib/feeds/bunkers.ts).
+export const BUNKER_FEED_PORT = "World avg (20 ports)";
+export const BUNKER_FEED_SOURCE = {
+  label: "USDA AgTransport, from Ship & Bunker",
+  url: "https://agtransport.usda.gov/Fuel/Daily-Bunker-Fuel-Prices/4v3x-mj86",
+};
+export type FeedRow = { as_of: string; grade: BunkerGrade; price: number };
