@@ -43,7 +43,8 @@ function useSelection() {
   return [sel, toggle] as const;
 }
 
-export function IndicesCard() {
+// With `fill`, the card takes the height of its row and the list scrolls.
+export function IndicesCard({ fill = false }: { fill?: boolean }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [sel, toggle] = useSelection();
   const [picking, setPicking] = useState(false);
@@ -79,7 +80,7 @@ export function IndicesCard() {
   );
 
   return (
-    <Card title="Navlun endeksleri" action={picker}>
+    <Card title="Navlun endeksleri" action={picker} scroll={fill} className={fill ? "h-full max-h-[32rem] lg:max-h-none" : ""}>
       {picking ? (
         <div className="space-y-4 text-sm">
           {(Object.keys(INDEX_GROUPS) as IndexGroup[]).map((g) => (

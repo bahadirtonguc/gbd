@@ -131,7 +131,16 @@ function Dashboard({ access }: { access: Access }) {
           {isMember ? <Announcements /> : <QuickReference />}
 
           <FxCard />
-          {isMember ? <IndicesCard /> : <QuickReference sizesOnly />}
+          {isMember ? (
+            // The row takes the height of its neighbours; the index list scrolls.
+            <div className="relative lg:min-h-[22rem]">
+              <div className="h-full lg:absolute lg:inset-0">
+                <IndicesCard fill />
+              </div>
+            </div>
+          ) : (
+            <QuickReference sizesOnly />
+          )}
           <WorldClocks />
 
           <div className="lg:col-span-2">
