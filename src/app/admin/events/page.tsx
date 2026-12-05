@@ -7,6 +7,8 @@ import { Field, Message, inputClass, primaryButton } from "@/components/form";
 import { Card, Muted } from "@/components/dashboard/card";
 import type { GbdEvent } from "@/components/dashboard/board";
 
+const EMPTY_FORM = { title: "", date: "", time: "10:00", endDate: "", endTime: "", location: "", description: "", link: "" };
+
 export default function AdminEventsPage() {
   return <Gate need="admin">{() => <Editor />}</Gate>;
 }
@@ -19,14 +21,17 @@ function load() {
     .limit(100);
 }
 
-// <input type="datetime-local"> gives local time without a zone; GBD works in Istanbul time.
-function istanbulToIso(local: string): string {
-  return new Date(`${local}:00+03:00`).toISOString();
+// Date and time are entered as Istanbul time (UTC+3, no daylight saving).
+function istanbulToIso(date: string, time: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const t = /^\d{1,2}:\d{2}/.test(time) ? time.slice(0, 5).padStart(5, "0") : "00:00";
+  const d = new Date(`${date}T${t}:00+03:00`);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
 function Editor() {
   const [items, setItems] = useState<GbdEvent[] | null>(null);
-  const [form, setForm] = useState({ title: "", starts: "", ends: "", location: "", description: "", link: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   const refresh = useCallback(() => load().then(({ data }) => setItems((data as GbdEvent[]) ?? [])), []);
@@ -39,20 +44,26 @@ function Editor() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.title.trim()) return setMsg({ kind: "error", text: "Enter a title." });
+    const starts = istanbulToIso(form.date, form.time);
+    if (!starts) return setMsg({ kind: "error", text: "Enter the event date." });
+    const ends = form.endDate || form.endTime ? istanbulToIso(form.endDate || form.date, form.endTime || "23:59") : null;
+    if (ends && ends < starts) return setMsg({ kind: "error", text: "The end is before the start." });
     if (form.link && !/^https?:\/\//i.test(form.link)) return setMsg({ kind: "error", text: "The link must start with https://" });
+    setMsg(null);
     const { error } = await createClient()
       .from("events")
       .insert({
         title: form.title.trim(),
-        starts_at: istanbulToIso(form.starts),
-        ends_at: form.ends ? istanbulToIso(form.ends) : null,
+        starts_at: starts,
+        ends_at: ends,
         location: form.location.trim() || null,
         description: form.description.trim() || null,
         link_url: form.link.trim() || null,
       });
     if (error) return setMsg({ kind: "error", text: error.message });
-    setForm({ title: "", starts: "", ends: "", location: "", description: "", link: "" });
-    setMsg({ kind: "ok", text: "Event added." });
+    setForm(EMPTY_FORM);
+    setMsg({ kind: "ok", text: "Event added. Active members see it on their dashboard." });
     refresh();
   }
 
@@ -67,16 +78,22 @@ function Editor() {
   return (
     <main className="mx-auto grid w-full max-w-7xl gap-6 px-6 py-8 lg:grid-cols-2">
       <Card title="New event" action="Times are Istanbul time">
-        <form onSubmit={add} className="space-y-4">
+        <form onSubmit={add} noValidate className="space-y-4">
           <Field label="Title">
-            <input required value={form.title} onChange={set("title")} className={inputClass} />
+            <input value={form.title} onChange={set("title")} className={inputClass} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Starts">
-              <input required type="datetime-local" value={form.starts} onChange={set("starts")} className={inputClass} />
+            <Field label="Date">
+              <input type="date" value={form.date} onChange={set("date")} className={inputClass} />
             </Field>
-            <Field label="Ends (optional)">
-              <input type="datetime-local" value={form.ends} onChange={set("ends")} className={inputClass} />
+            <Field label="Start time">
+              <input type="time" value={form.time} onChange={set("time")} className={inputClass} />
+            </Field>
+            <Field label="End date (optional)">
+              <input type="date" value={form.endDate} onChange={set("endDate")} className={inputClass} />
+            </Field>
+            <Field label="End time (optional)">
+              <input type="time" value={form.endTime} onChange={set("endTime")} className={inputClass} />
             </Field>
           </div>
           <Field label="Location">
