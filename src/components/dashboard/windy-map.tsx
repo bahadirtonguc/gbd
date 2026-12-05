@@ -18,7 +18,7 @@ const LAYERS: { id: string; label: string }[] = [
 
 // Windy.com weather map (free embed). Forecasts from ECMWF.
 export function WindyMap({ height = 460, compact = false }: { height?: number; compact?: boolean }) {
-  const [layer, setLayer] = useState("wind");
+  const [layer, setLayer] = useState("waves");
   const [areaId, setAreaId] = useState("turkey");
   const area = AIS_AREAS.find((a) => a.id === areaId) ?? AIS_AREAS[0];
   const zoom = Math.min(area.zoom, 10);
