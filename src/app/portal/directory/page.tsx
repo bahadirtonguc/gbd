@@ -131,7 +131,9 @@ function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
     <article className="flex gap-4 rounded-xl border border-gbd-line p-5">
       <Avatar url={photo} first={m.first_name} last={m.last_name} />
       <div className="min-w-0 flex-1 space-y-1">
-        <h2 className="text-lg font-bold text-gbd-navy">{m.first_name} {m.last_name}</h2>
+        <h2 className="text-lg font-bold text-gbd-navy">
+          <a href={`/portal/members/${m.member_id}`} className="hover:text-gbd-blue hover:underline">{m.first_name} {m.last_name}</a>
+        </h2>
         {m.headline && <p className="text-sm font-semibold text-gbd-ink">{m.headline}</p>}
         {(m.title || m.company_name) && (
           <p className="text-gbd-ink">
@@ -182,6 +184,7 @@ function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
           <button type="button" onClick={() => downloadVcard(`${m.first_name}-${m.last_name}`, vcard(m))} className="text-gbd-blue hover:underline">
             Save contact (vCard)
           </button>
+          <a href={`/portal/members/${m.member_id}`} className="text-gbd-blue hover:underline">Full profile</a>
         </div>
         {m.bio && <p className="whitespace-pre-line pt-2 text-sm text-gbd-ink">{m.bio}</p>}
       </div>

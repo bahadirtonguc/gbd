@@ -1,12 +1,26 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export type NavItem = { href: string; label: string };
 
-export function SubNav({ items, tone = "navy" }: { items: NavItem[]; tone?: "navy" | "gold" }) {
-  const path = usePathname();
+// The active tab depends on the URL, which on dynamic routes is only known at
+// request time, so the highlighted version renders inside Suspense.
+export function SubNav(props: { items: NavItem[]; tone?: "navy" | "gold" }) {
+  return (
+    <Suspense fallback={<NavBar {...props} path="" />}>
+      <ActiveNav {...props} />
+    </Suspense>
+  );
+}
+
+function ActiveNav(props: { items: NavItem[]; tone?: "navy" | "gold" }) {
+  return <NavBar {...props} path={usePathname()} />;
+}
+
+function NavBar({ items, tone = "navy", path }: { items: NavItem[]; tone?: "navy" | "gold"; path: string }) {
   return (
     <nav className={`border-b border-gbd-line ${tone === "navy" ? "bg-gbd-mist/60" : "bg-amber-50"}`}>
       <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-6">

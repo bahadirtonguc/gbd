@@ -15,6 +15,7 @@ import { DistanceTool } from "@/components/dashboard/distance-tool";
 import { WindyMap } from "@/components/dashboard/windy-map";
 import { Card } from "@/components/dashboard/card";
 import { BunkerCard } from "@/components/dashboard/bunker-board";
+import { BirthdayGreeting, BirthdaysCard, useBirthdays } from "@/components/birthday";
 import { DUE_COLUMNS, balances, fmtMoney, type Due } from "@/components/dues";
 import { ABBREVIATIONS } from "@/lib/reference/abbreviations";
 import { SEGMENTS } from "@/lib/reference/vessel-sizes";
@@ -34,6 +35,7 @@ function greeting(now: number | null) {
 function Dashboard({ access }: { access: Access }) {
   const [me, setMe] = useState<Me | null>(null);
   const [dues, setDues] = useState<Due[]>([]);
+  const birthdays = useBirthdays();
   const now = useNow();
 
   useEffect(() => {
@@ -95,6 +97,8 @@ function Dashboard({ access }: { access: Access }) {
           </div>
         </div>
 
+        <BirthdayGreeting rows={birthdays} />
+
         {todo.length > 0 && (
           <p className="rounded-lg border-l-4 border-gbd-gold bg-amber-50 px-4 py-3 text-sm">
             Complete your profile: {todo.join(", ")}.{" "}
@@ -139,6 +143,7 @@ function Dashboard({ access }: { access: Access }) {
             <NewsList limit={10} />
           </div>
           <div className="space-y-6">
+            {isMember && <BirthdaysCard rows={birthdays} />}
             {isMember && <UpcomingEvents />}
             {isMember && <BunkerCard />}
             {isMember && <QuickReference />}

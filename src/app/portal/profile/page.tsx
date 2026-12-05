@@ -8,6 +8,15 @@ import type { ActivityArea } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
 import { CV_BUCKET, PHOTO_BUCKET, openPrivateFile, useSignedUrls } from "@/lib/storage";
 import { CONTACT_LABELS, LANGUAGE_OPTIONS, SEGMENT_OPTIONS } from "@/lib/contact";
+import { QrCard } from "@/components/qr-card";
+import { BirthdayGreeting, useBirthdays } from "@/components/birthday";
+
+// Fields a member can put on the public card, with labels.
+const CARD_FIELDS: [string, string][] = [
+  ["photo", "Photo"], ["email", "E-mail"], ["mobile", "Mobile"], ["phone", "Office phone"], ["whatsapp", "WhatsApp"],
+  ["teams", "Teams"], ["telegram", "Telegram"], ["skype", "Skype"], ["wechat", "WeChat"], ["signal", "Signal"],
+  ["linkedin", "LinkedIn"], ["website", "Website"], ["office_address", "Office address"], ["bio", "Bio"],
+];
 
 // Version of the KVKK consent text the member agreed to. Change it whenever
 // the text below changes, so it is clear which text each member accepted.
@@ -45,6 +54,11 @@ type Member = {
   segments: string[];
   in_shipping_since: number | null;
   preferred_contact: string | null;
+  birth_date: string | null;
+  birthday_visible: boolean;
+  card_enabled: boolean;
+  card_fields: string[];
+  card_token: string;
 };
 
 type Affiliation = {
@@ -124,6 +138,15 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
 }) {
   const photoUrl = useSignedUrls(PHOTO_BUCKET, [member.photo_path])[member.photo_path ?? ""] ?? null;
   const [uploading, setUploading] = useState<string | null>(null);
+  const birthdays = useBirthdays();
+  const [origin] = useState(() => window.location.origin);
+
+  async function newCardLink() {
+    if (!confirm("Create a new link? QR codes you already printed or shared will stop working.")) return;
+    const { data, error } = await createClient().rpc("regenerate_card_token");
+    if (error) return setStatus({ kind: "error", text: error.message });
+    setMember((m) => (m ? { ...m, card_token: data as string } : m));
+  }
 
   async function upload(kind: "photo" | "cv", picked: File | undefined) {
     if (!picked) return;
@@ -213,6 +236,10 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
         segments: member.segments,
         in_shipping_since: since,
         preferred_contact: member.preferred_contact || null,
+        birth_date: member.birth_date || null,
+        birthday_visible: !!member.birth_date && member.birthday_visible,
+        card_enabled: member.card_enabled,
+        card_fields: member.card_fields,
         headline: member.headline?.trim().slice(0, 160) || null,
         open_to_work: member.open_to_work,
         cv_shared: consent && member.is_listed && !!member.cv_path && member.cv_shared,
@@ -246,6 +273,7 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
 
   return (
     <main className="mx-auto w-full max-w-4xl space-y-8 px-6 py-10">
+      <BirthdayGreeting rows={birthdays} />
       <div className="flex items-center gap-5">
         <div className="flex flex-col items-center gap-1">
           <Avatar url={photoUrl} first={member.first_name} last={member.last_name} size={88} />
@@ -360,6 +388,17 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
           <textarea rows={2} maxLength={300} value={member.office_address ?? ""} onChange={(e) => set("office_address", e.target.value)} className={inputClass} />
         </Field>
 
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Date of birth (optional)" hint="Only you and GBD admins see the date. On your birthday GBD greets you on your dashboard.">
+            <input type="date" value={member.birth_date ?? ""} onChange={(e) => set("birth_date", e.target.value || null)} className={inputClass} />
+          </Field>
+          <label className={`flex items-start gap-2 pt-7 ${member.birth_date ? "" : "opacity-50"}`}>
+            <input type="checkbox" className="mt-1" disabled={!member.birth_date} checked={!!member.birth_date && member.birthday_visible}
+              onChange={(e) => set("birthday_visible", e.target.checked)} />
+            <span className="text-sm">Show my name in &quot;Birthdays today&quot; for other members (no year or date is shown).</span>
+          </label>
+        </div>
+
         <ChipField label="Segments I work in" options={SEGMENT_OPTIONS} value={member.segments} onChange={(v) => set("segments", v)} />
         <ChipField label="Languages" options={LANGUAGE_OPTIONS} value={member.languages} onChange={(v) => set("languages", v)} allowOther />
 
@@ -383,6 +422,43 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset id="card" className="space-y-4 rounded-lg border border-gbd-line p-4">
+          <legend className="px-1 text-sm font-bold uppercase tracking-wide text-gbd-navy">Digital business card &amp; QR code</legend>
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-1" checked={member.card_enabled} onChange={(e) => set("card_enabled", e.target.checked)} />
+            <span className="text-sm">
+              Turn on my public card. Anyone with the link or QR code (also non-members) sees my name, title, company and
+              the details I tick below.
+            </span>
+          </label>
+          <div className={member.card_enabled ? "" : "pointer-events-none opacity-50"}>
+            <p className="text-sm font-medium text-gbd-grey">Show on the card</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {CARD_FIELDS.map(([k, label]) => {
+                const on = member.card_fields.includes(k);
+                return (
+                  <button key={k} type="button" onClick={() => set("card_fields", on ? member.card_fields.filter((x) => x !== k) : [...member.card_fields, k])}
+                    className={`rounded-full border px-3 py-1 text-sm ${on ? "border-gbd-navy bg-gbd-navy text-white" : "border-gbd-line hover:border-gbd-blue"}`}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {member.card_enabled && (
+            <div className="space-y-2 rounded-lg bg-gbd-mist/40 p-3">
+              <QrCard url={`${origin}/card/${member.card_token}`} name={`${member.first_name}-${member.last_name}`} />
+              <p className="text-xs text-gbd-grey">
+                Save to apply changes to the card.{" "}
+                <button type="button" onClick={newCardLink} className="font-semibold text-red-600 hover:underline">
+                  Create a new link
+                </button>{" "}
+                if an old QR code should stop working.
+              </p>
+            </div>
+          )}
         </fieldset>
 
         <fieldset id="cv" className="space-y-3 rounded-lg border border-gbd-line p-4">
