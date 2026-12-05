@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Card, Muted } from "./card";
 import { fmtDate } from "./format";
+import { openPrivateFile } from "@/lib/storage";
+
+export const ANNOUNCEMENT_BUCKET = "announcement-files";
+
+export type Attachment = { path: string; name: string; size: number; type: string };
 
 export type Announcement = {
   id: string;
@@ -12,7 +17,70 @@ export type Announcement = {
   link_url: string | null;
   pinned: boolean;
   published_at: string;
+  attachments: Attachment[];
 };
+
+export const ANNOUNCEMENT_COLUMNS = "id, title, body, link_url, pinned, published_at, attachments";
+
+export function fmtSize(bytes: number) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function AttachmentList({ files }: { files: Attachment[] }) {
+  const [error, setError] = useState<string | null>(null);
+  if (!files?.length) return null;
+  return (
+    <div className="mt-2 space-y-1">
+      {files.map((f) => (
+        <button
+          key={f.path}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openPrivateFile(ANNOUNCEMENT_BUCKET, f.path).catch((err) => setError(err.message ?? String(err)));
+          }}
+          className="flex w-full items-center gap-2 rounded-md border border-gbd-line bg-white px-3 py-1.5 text-left text-sm hover:border-gbd-blue"
+        >
+          <span className="rounded bg-gbd-navy px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+            {(f.name.split(".").pop() ?? "file").slice(0, 4)}
+          </span>
+          <span className="min-w-0 flex-1 truncate font-semibold text-gbd-navy">{f.name}</span>
+          <span className="shrink-0 text-xs text-gbd-grey">{fmtSize(f.size)}</span>
+        </button>
+      ))}
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+// One announcement: click the title to open the full text and attachments.
+export function AnnouncementItem({ a, defaultOpen = false }: { a: Announcement; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const files = a.attachments ?? [];
+  return (
+    <li className={a.pinned ? "rounded-lg border-l-4 border-gbd-gold bg-gbd-mist/60 p-3" : ""}>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="block w-full text-left" aria-expanded={open}>
+        <p className="text-xs uppercase tracking-wide text-gbd-grey">
+          {a.pinned && <span className="mr-2 font-bold text-gbd-navy">Pinned</span>}
+          {fmtDate(a.published_at)}
+          {files.length > 0 && <span className="ml-2 normal-case">· {files.length} attachment{files.length > 1 ? "s" : ""}</span>}
+        </p>
+        <h3 className="flex items-start justify-between gap-2 font-bold text-gbd-navy hover:text-gbd-blue">
+          <span>{a.title}</span>
+          <span className="shrink-0 text-gbd-grey">{open ? "−" : "+"}</span>
+        </h3>
+        {a.body && <p className={`mt-1 whitespace-pre-line text-sm ${open ? "" : "line-clamp-2"}`}>{a.body}</p>}
+      </button>
+      {open && (
+        <>
+          <AttachmentList files={files} />
+          <SafeLink href={a.link_url}>Read more</SafeLink>
+        </>
+      )}
+    </li>
+  );
+}
 
 export type GbdEvent = {
   id: string;
@@ -38,7 +106,7 @@ export function Announcements({ limit = 5 }: { limit?: number }) {
   useEffect(() => {
     createClient()
       .from("announcements")
-      .select("id, title, body, link_url, pinned, published_at")
+      .select(ANNOUNCEMENT_COLUMNS)
       .order("pinned", { ascending: false })
       .order("published_at", { ascending: false })
       .limit(limit)
@@ -46,7 +114,7 @@ export function Announcements({ limit = 5 }: { limit?: number }) {
   }, [limit]);
 
   return (
-    <Card title="GBD announcements">
+    <Card title="GBD announcements" action={<a href="/portal/announcements" className="text-gbd-blue hover:underline">All</a>}>
       {!items ? (
         <Muted>Loading...</Muted>
       ) : items.length === 0 ? (
@@ -54,15 +122,7 @@ export function Announcements({ limit = 5 }: { limit?: number }) {
       ) : (
         <ul className="space-y-4">
           {items.map((a) => (
-            <li key={a.id} className={a.pinned ? "rounded-lg border-l-4 border-gbd-gold bg-gbd-mist/60 p-3" : ""}>
-              <p className="text-xs uppercase tracking-wide text-gbd-grey">
-                {a.pinned && <span className="mr-2 font-bold text-gbd-navy">Pinned</span>}
-                {fmtDate(a.published_at)}
-              </p>
-              <h3 className="font-bold text-gbd-navy">{a.title}</h3>
-              {a.body && <p className="mt-1 whitespace-pre-line text-sm">{a.body}</p>}
-              <SafeLink href={a.link_url}>Read more</SafeLink>
-            </li>
+            <AnnouncementItem key={a.id} a={a} />
           ))}
         </ul>
       )}
