@@ -6,12 +6,12 @@ import { fmtNumber } from "./format";
 import { useJson } from "./use-json";
 
 const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-function compass(deg: number | null) {
+export function compass(deg: number | null) {
   return deg === null ? "" : DIRS[Math.round(deg / 45) % 8];
 }
 
 // Beaufort force from wind speed in knots.
-function beaufort(kn: number | null): number | null {
+export function beaufort(kn: number | null): number | null {
   if (kn === null) return null;
   const limits = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
   const f = limits.findIndex((l) => kn < l);

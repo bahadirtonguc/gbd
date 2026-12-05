@@ -14,6 +14,8 @@ import { WeatherCard } from "@/components/dashboard/weather-card";
 import { DistanceTool } from "@/components/dashboard/distance-tool";
 import { WindyMap } from "@/components/dashboard/windy-map";
 import { Card } from "@/components/dashboard/card";
+import { BunkerCard } from "@/components/dashboard/bunker-board";
+import { DUE_COLUMNS, balances, fmtMoney, type Due } from "@/components/dues";
 import { ABBREVIATIONS } from "@/lib/reference/abbreviations";
 import { SEGMENTS } from "@/lib/reference/vessel-sizes";
 
@@ -31,6 +33,7 @@ function greeting(now: number | null) {
 
 function Dashboard({ access }: { access: Access }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [dues, setDues] = useState<Due[]>([]);
   const now = useNow();
 
   useEffect(() => {
@@ -41,7 +44,13 @@ function Dashboard({ access }: { access: Access }) {
       .eq("id", access.member_id)
       .single()
       .then(({ data }) => setMe(data as Me | null));
+    createClient()
+      .from("dues")
+      .select(DUE_COLUMNS)
+      .eq("member_id", access.member_id)
+      .then(({ data }) => setDues((data as Due[]) ?? []));
   }, [access.member_id]);
+  const owed = balances(dues);
 
   const isMember = access.is_admin || access.is_active_member;
   const todo: string[] = [];
@@ -74,7 +83,9 @@ function Dashboard({ access }: { access: Access }) {
             {[
               ...(isMember ? [["/portal/directory", "Find a member"], ["/portal/cv-bank", "CV bank"]] : []),
               ["/portal/glossary", "Abbreviations"],
+              ["/portal/ports", "Turkish ports"],
               ["/portal/distances", "Port distances"],
+              ...(access.member_id ? [["/portal/membership", "My membership"]] : []),
               ...(access.is_admin ? [["/admin", "Admin"]] : []),
             ].map(([href, label]) => (
               <Link key={href} href={href} className="rounded-md border border-gbd-navy px-3 py-2 text-xs font-bold uppercase tracking-wide text-gbd-navy hover:bg-gbd-navy hover:text-white">
@@ -89,6 +100,15 @@ function Dashboard({ access }: { access: Access }) {
             Complete your profile: {todo.join(", ")}.{" "}
             <Link href="/portal/profile" className="font-bold text-gbd-navy underline">
               Go to my profile
+            </Link>
+          </p>
+        )}
+
+        {owed.length > 0 && (
+          <p className="rounded-lg border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm">
+            You have outstanding membership dues: <strong>{owed.map(([cur, v]) => fmtMoney(v, cur)).join(" + ")}</strong>.{" "}
+            <Link href="/portal/membership" className="font-bold text-gbd-navy underline">
+              See details
             </Link>
           </p>
         )}
@@ -120,6 +140,7 @@ function Dashboard({ access }: { access: Access }) {
           </div>
           <div className="space-y-6">
             {isMember && <UpcomingEvents />}
+            {isMember && <BunkerCard />}
             {isMember && <QuickReference />}
           </div>
 
@@ -171,6 +192,8 @@ function QuickReference({ sizesOnly = false }: { sizesOnly?: boolean }) {
           ["/portal/weather", "Weather map"],
           ["/portal/incoterms", "Incoterms 2020"],
           ["/portal/ais", "Live AIS"],
+          ["/portal/ports", "Turkish ports"],
+          ["/portal/bunkers", "Bunker prices"],
         ].map(([href, label]) => (
           <Link key={href} href={href} className="rounded-md border border-gbd-line px-3 py-2 font-semibold text-gbd-navy hover:border-gbd-blue">
             {label}

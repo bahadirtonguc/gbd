@@ -59,6 +59,8 @@ function AdminHome() {
             ["/admin/announcements", "Post announcement"],
             ["/admin/events", "Add event"],
             ["/admin/market", "Enter indices"],
+            ["/admin/bunkers", "Enter bunker prices"],
+            ["/admin/dues", "Dues"],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="rounded-md bg-gbd-navy px-3 py-2 text-xs font-bold uppercase tracking-wide text-white hover:bg-gbd-navy-dark">
               {label}

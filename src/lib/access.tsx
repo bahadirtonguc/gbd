@@ -82,9 +82,17 @@ export function Gate({
   if (need === "member" && !access.is_admin && !access.is_active_member) {
     return (
       <Notice>
-        {access.member_id
-          ? "Your membership is not active. Please contact GBD."
-          : `No member record was found for ${state.user.email}. Sign up with the e-mail address GBD has on file for you, or contact GBD to update it.`}
+        {access.member_id ? (
+          <>
+            Your membership is not active. See{" "}
+            <Link href="/portal/membership" className="font-semibold text-gbd-blue underline">
+              my membership
+            </Link>{" "}
+            for your status and dues, or contact GBD.
+          </>
+        ) : (
+          `No member record was found for ${state.user.email}. Sign up with the e-mail address GBD has on file for you, or contact GBD to update it.`
+        )}
       </Notice>
     );
   }

@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { TURKISH_PORTS } from "@/lib/reference/turkish-ports";
 
 // Current wind and sea state off the main Turkish ports.
 // Source: Open-Meteo weather and marine forecasts (free, no key).
@@ -41,6 +42,18 @@ function n(v: unknown): number | null {
 export async function getPortWeather(): Promise<WeatherData> {
   "use cache";
   cacheLife({ stale: 600, revalidate: 1800, expire: 21600 });
+  return fetchWeather(WEATHER_PORTS);
+}
+
+// Every port on the Turkish ports map, keyed by the port's id.
+export async function getMapPortWeather(): Promise<WeatherData> {
+  "use cache";
+  cacheLife({ stale: 600, revalidate: 1800, expire: 21600 });
+  return fetchWeather(TURKISH_PORTS.map((p) => ({ port: p.id, lat: p.lat, lon: p.lon })));
+}
+
+async function fetchWeather(points: { port: string; lat: number; lon: number }[]): Promise<WeatherData> {
+  const WEATHER_PORTS = points;
   const lat = WEATHER_PORTS.map((p) => p.lat).join(",");
   const lon = WEATHER_PORTS.map((p) => p.lon).join(",");
   const opts = { signal: AbortSignal.timeout(8000) };

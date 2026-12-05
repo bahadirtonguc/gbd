@@ -2,6 +2,15 @@
 
 import { Gate } from "@/lib/access";
 import { DistanceTool } from "@/components/dashboard/distance-tool";
+import type { PortHit } from "@/lib/feeds/distance";
+
+// ?from=TRMER&name=Mersin pre-fills the departure port (links from the port map).
+function fromQuery(): PortHit | null {
+  const p = new URLSearchParams(window.location.search);
+  const code = p.get("from");
+  if (!code || !/^[A-Z]{5}$/.test(code)) return null;
+  return { code, name: p.get("name") ?? code, country: "" };
+}
 
 export default function DistancesPage() {
   return (
@@ -11,7 +20,7 @@ export default function DistancesPage() {
           <h1 className="text-3xl font-light uppercase text-gbd-navy">
             Port <span className="font-extrabold">distances</span>
           </h1>
-          <DistanceTool />
+          <DistanceTool initialFrom={fromQuery()} />
         </main>
       )}
     </Gate>

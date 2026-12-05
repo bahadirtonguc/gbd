@@ -36,10 +36,13 @@ export const PORTAL_NAV: NavItem[] = [
   { href: "/portal/ais", label: "Live AIS" },
   { href: "/portal/weather", label: "Weather" },
   { href: "/portal/markets", label: "Markets & news" },
+  { href: "/portal/ports", label: "Turkish ports" },
   { href: "/portal/distances", label: "Port distances" },
+  { href: "/portal/bunkers", label: "Bunkers" },
   { href: "/portal/vessel-types", label: "Vessel sizes" },
   { href: "/portal/glossary", label: "Abbreviations" },
   { href: "/portal/incoterms", label: "Incoterms" },
+  { href: "/portal/membership", label: "My membership" },
   { href: "/portal/profile", label: "My profile" },
 ];
 
@@ -49,6 +52,8 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/import", label: "Member import" },
   { href: "/admin/announcements", label: "Announcements" },
   { href: "/admin/events", label: "Events" },
+  { href: "/admin/dues", label: "Dues" },
   { href: "/admin/market", label: "Freight indices" },
+  { href: "/admin/bunkers", label: "Bunker prices" },
   { href: "/portal", label: "Member portal" },
 ];

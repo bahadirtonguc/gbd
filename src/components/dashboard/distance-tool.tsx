@@ -82,8 +82,8 @@ function PortPicker({ label, value, onChange }: { label: string; value: PortHit 
   );
 }
 
-export function DistanceTool({ compact = false }: { compact?: boolean }) {
-  const [from, setFrom] = useState<PortHit | null>(null);
+export function DistanceTool({ compact = false, initialFrom = null }: { compact?: boolean; initialFrom?: PortHit | null }) {
+  const [from, setFrom] = useState<PortHit | null>(initialFrom);
   const [to, setTo] = useState<PortHit | null>(null);
   const [speed, setSpeed] = useState("12");
   const [avoid, setAvoid] = useState<string[]>([]);

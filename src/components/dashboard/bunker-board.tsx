@@ -1,0 +1,201 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { BUNKER_GRADES, BUNKER_PORTS, GRADE_INFO, type BunkerGrade } from "@/lib/reference/bunkers";
+import { inputClass } from "@/components/form";
+import { Card, Muted } from "./card";
+import { fmtDate, fmtNumber } from "./format";
+
+export type BunkerRow = { id: number; port: string; grade: BunkerGrade; as_of: string; price: number };
+
+export function useBunkerPrices(limit = 1500) {
+  const [rows, setRows] = useState<BunkerRow[] | null>(null);
+  useEffect(() => {
+    createClient()
+      .from("bunker_prices")
+      .select("id, port, grade, as_of, price")
+      .order("as_of", { ascending: false })
+      .limit(limit)
+      .then(({ data }) => setRows((data as BunkerRow[]) ?? []));
+  }, [limit]);
+  return rows;
+}
+
+// Newest first, per port and grade.
+export function seriesOf(rows: BunkerRow[]) {
+  const map = new Map<string, BunkerRow[]>();
+  for (const r of rows) {
+    const k = `${r.port}|${r.grade}`;
+    map.set(k, [...(map.get(k) ?? []), r]);
+  }
+  return map;
+}
+
+function ports(rows: BunkerRow[]) {
+  const known = BUNKER_PORTS.map((p) => p.port);
+  const extra = [...new Set(rows.map((r) => r.port))].filter((p) => !known.includes(p)).sort();
+  return [...known, ...extra].filter((p) => rows.some((r) => r.port === p));
+}
+
+function Spark({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 48},${14 - ((v - min) / span) * 12}`).join(" ");
+  return (
+    <svg viewBox="0 0 48 16" className="inline-block h-4 w-12 align-middle" aria-hidden>
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function Cell({ series, spark }: { series?: BunkerRow[]; spark: boolean }) {
+  if (!series?.length) return <span className="text-gbd-line">-</span>;
+  const [cur, prev] = series;
+  const change = prev ? Number(cur.price) - Number(prev.price) : null;
+  const color = !change ? "text-gbd-grey" : change > 0 ? "text-red-600" : "text-emerald-600";
+  return (
+    <span className="inline-flex items-center justify-end gap-2">
+      {spark && (
+        <span className={color}>
+          <Spark values={series.slice(0, 20).reverse().map((r) => Number(r.price))} />
+        </span>
+      )}
+      <span>
+        <span className="block font-semibold tabular-nums">{fmtNumber(Number(cur.price), 0)}</span>
+        <span className={`block text-[11px] tabular-nums ${color}`}>{change === null ? " " : `${change > 0 ? "+" : ""}${fmtNumber(change, 0)}`}</span>
+      </span>
+    </span>
+  );
+}
+
+// Latest price per port and grade, with change since the previous entry.
+export function BunkerTable({ rows, grades = [...BUNKER_GRADES], spark = true }: { rows: BunkerRow[]; grades?: BunkerGrade[]; spark?: boolean }) {
+  const s = seriesOf(rows);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="text-xs uppercase tracking-wide text-gbd-grey">
+          <tr>
+            <th className="pb-2 text-left">Port</th>
+            {grades.map((g) => (
+              <th key={g} className="pb-2 pl-3 text-right" title={GRADE_INFO[g]}>
+                {g}
+              </th>
+            ))}
+            <th className="pb-2 pl-3 text-right">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ports(rows).map((port) => {
+            const last = grades.map((g) => s.get(`${port}|${g}`)?.[0]?.as_of).filter(Boolean).sort().pop();
+            return (
+              <tr key={port} className="border-t border-gbd-line/70">
+                <td className="py-1.5 font-semibold text-gbd-navy">{port}</td>
+                {grades.map((g) => (
+                  <td key={g} className="py-1.5 pl-3 text-right">
+                    <Cell series={s.get(`${port}|${g}`)} spark={spark} />
+                  </td>
+                ))}
+                <td className="py-1.5 pl-3 text-right text-xs text-gbd-grey">{last ? fmtDate(last, { day: "numeric", month: "short" }) : ""}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function BunkerCard() {
+  const rows = useBunkerPrices(400);
+  return (
+    <Card title="Bunker prices" action={<a href="/portal/bunkers" className="text-gbd-blue hover:underline">USD/mt · All</a>}>
+      {!rows ? (
+        <Muted>Loading...</Muted>
+      ) : rows.length === 0 ? (
+        <Muted>No bunker prices entered yet. GBD admins add them.</Muted>
+      ) : (
+        <BunkerTable rows={rows} grades={["VLSFO", "MGO"]} spark={false} />
+      )}
+    </Card>
+  );
+}
+
+// Fuel cost of a voyage: sea days on the main fuel, port days on MGO.
+export function BunkerCalculator({ rows }: { rows: BunkerRow[] }) {
+  const s = seriesOf(rows);
+  const portList = ports(rows);
+  const [port, setPort] = useState(portList[0] ?? "");
+  const [grade, setGrade] = useState<BunkerGrade>("VLSFO");
+  const [seaDays, setSeaDays] = useState("12");
+  const [seaCons, setSeaCons] = useState("28");
+  const [portDays, setPortDays] = useState("4");
+  const [portCons, setPortCons] = useState("3");
+  const [manual, setManual] = useState<{ main: string; mgo: string }>({ main: "", mgo: "" });
+
+  const mainPrice = Number(manual.main) || Number(s.get(`${port}|${grade}`)?.[0]?.price ?? 0);
+  const mgoPrice = Number(manual.mgo) || Number(s.get(`${port}|MGO`)?.[0]?.price ?? 0);
+  const result = useMemo(() => {
+    const mainT = Number(seaDays) * Number(seaCons);
+    const mgoT = Number(portDays) * Number(portCons);
+    return { mainT, mgoT, cost: mainT * mainPrice + mgoT * mgoPrice };
+  }, [seaDays, seaCons, portDays, portCons, mainPrice, mgoPrice]);
+
+  const num = (v: string, set: (x: string) => void, label: string) => (
+    <label className="block">
+      <span className="text-xs font-medium text-gbd-grey">{label}</span>
+      <input inputMode="decimal" value={v} onChange={(e) => set(e.target.value)} className={inputClass} />
+    </label>
+  );
+
+  return (
+    <Card title="Voyage bunker cost">
+      <div className="space-y-3 text-sm">
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="text-xs font-medium text-gbd-grey">Bunkering port</span>
+            <select value={port} onChange={(e) => setPort(e.target.value)} className={inputClass}>
+              {portList.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-xs font-medium text-gbd-grey">Main fuel</span>
+            <select value={grade} onChange={(e) => setGrade(e.target.value as BunkerGrade)} className={inputClass}>
+              <option>VLSFO</option>
+              <option>HSFO</option>
+            </select>
+          </label>
+          {num(seaDays, setSeaDays, "Days at sea")}
+          {num(seaCons, setSeaCons, "Consumption at sea (mt/day)")}
+          {num(portDays, setPortDays, "Days in port")}
+          {num(portCons, setPortCons, "MGO in port (mt/day)")}
+          {num(manual.main, (v) => setManual((m) => ({ ...m, main: v })), `${grade} price (blank = ${fmtNumber(Number(s.get(`${port}|${grade}`)?.[0]?.price ?? 0), 0)})`)}
+          {num(manual.mgo, (v) => setManual((m) => ({ ...m, mgo: v })), `MGO price (blank = ${fmtNumber(Number(s.get(`${port}|MGO`)?.[0]?.price ?? 0), 0)})`)}
+        </div>
+        <div className="rounded-lg bg-gbd-mist/60 p-3">
+          <div className="flex justify-between">
+            <span>
+              {grade}: {fmtNumber(result.mainT, 1)} mt x {fmtNumber(mainPrice, 0)}
+            </span>
+            <span className="tabular-nums">USD {fmtNumber(result.mainT * mainPrice, 0)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>
+              MGO: {fmtNumber(result.mgoT, 1)} mt x {fmtNumber(mgoPrice, 0)}
+            </span>
+            <span className="tabular-nums">USD {fmtNumber(result.mgoT * mgoPrice, 0)}</span>
+          </div>
+          <div className="mt-1 flex justify-between border-t border-gbd-line pt-1 text-base font-bold text-gbd-navy">
+            <span>Total bunker cost</span>
+            <span className="tabular-nums">USD {fmtNumber(result.cost, 0)}</span>
+          </div>
+        </div>
+        <p className="text-xs text-gbd-grey">Tip: take the days at sea from the port distance tool.</p>
+      </div>
+    </Card>
+  );
+}

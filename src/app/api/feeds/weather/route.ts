@@ -1,10 +1,12 @@
-import { connection } from "next/server";
-import { getPortWeather } from "@/lib/feeds/weather";
+import { connection, type NextRequest } from "next/server";
+import { getMapPortWeather, getPortWeather } from "@/lib/feeds/weather";
 
-export async function GET() {
+// ?set=map gives the weather at every port on the Turkish ports map.
+export async function GET(req: NextRequest) {
   await connection();
   try {
-    return Response.json(await getPortWeather(), { headers: { "cache-control": "public, max-age=300" } });
+    const data = req.nextUrl.searchParams.get("set") === "map" ? await getMapPortWeather() : await getPortWeather();
+    return Response.json(data, { headers: { "cache-control": "public, max-age=300" } });
   } catch {
     return Response.json({ error: "unavailable" }, { status: 503, headers: { "cache-control": "no-store" } });
   }
