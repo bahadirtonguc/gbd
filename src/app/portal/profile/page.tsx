@@ -10,6 +10,7 @@ import { CV_BUCKET, PHOTO_BUCKET, openPrivateFile, useSignedUrls } from "@/lib/s
 import { CONTACT_LABELS, LANGUAGE_OPTIONS, SEGMENT_OPTIONS } from "@/lib/contact";
 import { QrCard } from "@/components/qr-card";
 import { BirthdayGreeting, useBirthdays } from "@/components/birthday";
+import { MyCompanies } from "@/components/my-companies";
 
 // Fields a member can put on the public card, with labels.
 const CARD_FIELDS: [string, string][] = [
@@ -61,13 +62,6 @@ type Member = {
   card_token: string;
 };
 
-type Affiliation = {
-  id: string;
-  title: string | null;
-  is_primary: boolean;
-  company: { name: string; city: string | null } | null;
-};
-
 export default function ProfilePage() {
   return (
     <Gate need="member">
@@ -88,7 +82,6 @@ export default function ProfilePage() {
 
 function Profile({ memberId }: { memberId: string }) {
   const [member, setMember] = useState<Member | null>(null);
-  const [affiliations, setAffiliations] = useState<Affiliation[]>([]);
   const [membershipNo, setMembershipNo] = useState<string | null>(null);
   const [areas, setAreas] = useState<ActivityArea[]>([]);
   const [myAreas, setMyAreas] = useState<number[]>([]);
@@ -99,13 +92,8 @@ function Profile({ memberId }: { memberId: string }) {
   useEffect(() => {
     const supabase = createClient();
     (async () => {
-      const [m, a, all, mine, ms] = await Promise.all([
+      const [m, all, mine, ms] = await Promise.all([
         supabase.from("members").select("*").eq("id", memberId).single(),
-        supabase
-          .from("affiliations")
-          .select("id, title, is_primary, company:companies(name, city)")
-          .eq("member_id", memberId)
-          .order("is_primary", { ascending: false }),
         supabase.from("activity_areas").select("id, slug, name").order("sort_order"),
         supabase.from("member_activity_areas").select("area_id").eq("member_id", memberId),
         supabase.from("memberships").select("membership_number").eq("member_id", memberId).limit(1).maybeSingle(),
@@ -114,7 +102,6 @@ function Profile({ memberId }: { memberId: string }) {
         setMember(m.data as Member);
         setConsent(!!m.data.kvkk_consent_at);
       }
-      setAffiliations((a.data as unknown as Affiliation[]) ?? []);
       setAreas((all.data as ActivityArea[]) ?? []);
       setMyAreas(((mine.data as { area_id: number }[]) ?? []).map((r) => r.area_id));
       setMembershipNo(ms.data?.membership_number ?? null);
@@ -122,16 +109,16 @@ function Profile({ memberId }: { memberId: string }) {
   }, [memberId]);
 
   if (!member) return <main className="px-6 py-16">Loading...</main>;
-  return <ProfileView member={member} setMember={setMember} affiliations={affiliations} membershipNo={membershipNo}
+  return <ProfileView member={member} setMember={setMember} membershipNo={membershipNo}
     areas={areas} myAreas={myAreas} setMyAreas={setMyAreas} consent={consent} setConsent={setConsent}
     status={status} setStatus={setStatus} busy={busy} setBusy={setBusy} />;
 }
 
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 
-function ProfileView({ member, setMember, affiliations, membershipNo, areas, myAreas, setMyAreas, consent, setConsent,
+function ProfileView({ member, setMember, membershipNo, areas, myAreas, setMyAreas, consent, setConsent,
   status, setStatus, busy, setBusy }: {
-  member: Member; setMember: Setter<Member | null>; affiliations: Affiliation[]; membershipNo: string | null;
+  member: Member; setMember: Setter<Member | null>; membershipNo: string | null;
   areas: ActivityArea[]; myAreas: number[]; setMyAreas: Setter<number[]>; consent: boolean; setConsent: Setter<boolean>;
   status: { kind: "ok" | "error"; text: string } | null; setStatus: Setter<{ kind: "ok" | "error"; text: string } | null>;
   busy: boolean; setBusy: Setter<boolean>;
@@ -298,27 +285,7 @@ function ProfileView({ member, setMember, affiliations, membershipNo, areas, myA
         </div>
       </div>
 
-      <section className="rounded-xl border border-gbd-line p-6">
-        <h2 className="text-lg font-bold uppercase tracking-wide text-gbd-navy">Related companies</h2>
-        {affiliations.length === 0 ? (
-          <p className="mt-2 text-gbd-grey">No company linked yet. Contact GBD to add yours.</p>
-        ) : (
-          <ul className="mt-3 space-y-2">
-            {affiliations.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-baseline gap-2">
-                <span className="font-semibold">{a.company?.name}</span>
-                {a.title && <span className="text-gbd-grey">{a.title}</span>}
-                {a.company?.city && <span className="text-gbd-grey">&middot; {a.company.city}</span>}
-                {a.is_primary ? (
-                  <span className="rounded-full bg-gbd-mist px-2 py-0.5 text-xs font-semibold text-gbd-navy">Current</span>
-                ) : (
-                  <span className="text-xs text-gbd-grey">Previous</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <MyCompanies memberId={member.id} />
 
       <form onSubmit={save} className="space-y-6 rounded-xl border border-gbd-line p-6">
         <h2 className="text-lg font-bold uppercase tracking-wide text-gbd-navy">My details</h2>

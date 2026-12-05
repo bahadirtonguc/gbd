@@ -1,0 +1,314 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Gate } from "@/lib/access";
+import { PHOTO_BUCKET, useSignedUrls } from "@/lib/storage";
+import type { ActivityArea } from "@/lib/types";
+import { Avatar } from "@/components/avatar";
+import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/components/form";
+import { COMPANY_TYPES, CompanyLogo, LOGO_BUCKET, type Company, type CompanyPerson, type CompanyProfile } from "@/lib/companies";
+
+export function CompanyPage() {
+  return <Gate need="member">{(s) => <View myMemberId={s.access.member_id} />}</Gate>;
+}
+
+function View({ myMemberId }: { myMemberId: string | null }) {
+  const { id } = useParams<{ id: string }>();
+  const [p, setP] = useState<CompanyProfile | null | undefined>(undefined);
+  const [edit, setEdit] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const logo = useSignedUrls(LOGO_BUCKET, [p?.company.logo_path])[p?.company.logo_path ?? ""] ?? null;
+  const photos = useSignedUrls(PHOTO_BUCKET, (p?.people ?? []).map((x) => x.photo_path));
+
+  const load = useCallback(async () => {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return setP(null);
+    const { data } = await createClient().rpc("company_profile", { p_company_id: id });
+    setP((data as CompanyProfile) ?? null);
+  }, [id]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the database
+    load();
+  }, [load]);
+
+  if (p === undefined) return <p className="text-gbd-grey">Loading...</p>;
+  if (p === null) return <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6">This company is not in the directory.</p>;
+
+  const c = p.company;
+  const current = p.people.filter((x) => x.current);
+  const previous = p.people.filter((x) => !x.current);
+  const linked = myMemberId && p.people.some((x) => x.member_id === myMemberId);
+
+  async function joinRequest() {
+    const title = prompt(`Your title at ${c.name} (optional)`);
+    if (title === null) return;
+    const { error } = await createClient().rpc("request_affiliation", { p_company_id: c.id, p_title: title || null });
+    setMsg(error ? { kind: "error", text: error.message } : { kind: "ok", text: "Request sent. You appear here once GBD approves it." });
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link href="/portal/companies" className="text-sm font-semibold text-gbd-blue hover:underline">
+        &larr; Companies
+      </Link>
+
+      <section className="rounded-xl border border-gbd-line bg-white p-6">
+        <div className="flex flex-wrap items-start gap-4">
+          <CompanyLogo url={logo} name={c.name} size={72} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-extrabold text-gbd-navy">{c.name}</h1>
+            {c.legal_name && c.legal_name !== c.name && <p className="text-sm text-gbd-grey">{c.legal_name}</p>}
+            <p className="text-sm text-gbd-grey">{[c.city, c.country].filter(Boolean).join(", ")}</p>
+            {c.status === "pending" && (
+              <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Waiting for approval</p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {p.can_edit && !edit && (
+              <button type="button" onClick={() => setEdit(true)} className={secondaryButton}>
+                Edit company
+              </button>
+            )}
+            {myMemberId && !linked && (
+              <button type="button" onClick={joinRequest} className={secondaryButton}>
+                I work here
+              </button>
+            )}
+          </div>
+        </div>
+        {msg && (
+          <div className="mt-3">
+            <Message kind={msg.kind}>{msg.text}</Message>
+          </div>
+        )}
+
+        {edit ? (
+          <EditCompany
+            p={p}
+            onDone={(text) => {
+              setEdit(false);
+              setMsg({ kind: "ok", text });
+              load();
+            }}
+            onCancel={() => setEdit(false)}
+          />
+        ) : (
+          <>
+            {[...c.types, ...p.area_names].length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {c.types.map((t) => (
+                  <span key={t} className="rounded-full bg-gbd-navy px-2.5 py-0.5 text-xs font-semibold text-white">
+                    {t}
+                  </span>
+                ))}
+                {p.area_names.map((t) => (
+                  <span key={t} className="rounded-full bg-gbd-mist px-2.5 py-0.5 text-xs font-semibold text-gbd-navy">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+            {c.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{c.description}</p>}
+            <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              {c.address && <Info label="Address">{c.address}</Info>}
+              {c.phone && (
+                <Info label="Phone">
+                  <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="text-gbd-blue hover:underline">
+                    {c.phone}
+                  </a>
+                </Info>
+              )}
+              {c.email && (
+                <Info label="E-mail">
+                  <a href={`mailto:${c.email}`} className="text-gbd-blue hover:underline">
+                    {c.email}
+                  </a>
+                </Info>
+              )}
+              {c.website && (
+                <Info label="Website">
+                  <a href={c.website} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">
+                    {c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                  </a>
+                </Info>
+              )}
+              {c.linkedin_url && (
+                <Info label="LinkedIn">
+                  <a href={c.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">
+                    Company page
+                  </a>
+                </Info>
+              )}
+            </dl>
+          </>
+        )}
+      </section>
+
+      <People title="GBD members working here" people={current} photos={photos} managers={p.managers} empty="No member linked yet." />
+      {previous.length > 0 && <People title="Previously worked here" people={previous} photos={photos} managers={[]} />}
+    </div>
+  );
+}
+
+function Info({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs font-bold uppercase tracking-wide text-gbd-grey">{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+function People({
+  title,
+  people,
+  photos,
+  managers,
+  empty,
+}: {
+  title: string;
+  people: CompanyPerson[];
+  photos: Record<string, string>;
+  managers: string[];
+  empty?: string;
+}) {
+  return (
+    <section className="rounded-xl border border-gbd-line p-6">
+      <h2 className="text-lg font-bold uppercase tracking-wide text-gbd-navy">
+        {title} {people.length > 0 && <span className="text-gbd-grey">({people.length})</span>}
+      </h2>
+      {people.length === 0 ? (
+        <p className="mt-2 text-gbd-grey">{empty}</p>
+      ) : (
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {people.map((x) => (
+            <li key={x.member_id}>
+              <Link href={`/portal/members/${x.member_id}`} className="flex items-center gap-3 rounded-lg p-2 hover:bg-gbd-mist/60">
+                <Avatar url={x.photo_path ? photos[x.photo_path] : null} first={x.first_name} last={x.last_name} size={44} />
+                <span className="min-w-0">
+                  <span className="block font-semibold text-gbd-navy">
+                    {x.first_name} {x.last_name}
+                    {managers.includes(x.member_id) && (
+                      <span className="ml-2 rounded-full bg-gbd-mist px-2 py-0.5 text-[10px] font-bold uppercase text-gbd-navy">Page manager</span>
+                    )}
+                  </span>
+                  <span className="block truncate text-sm text-gbd-grey">{x.title ?? x.headline}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function EditCompany({ p, onDone, onCancel }: { p: CompanyProfile; onDone: (msg: string) => void; onCancel: () => void }) {
+  const [f, setF] = useState<Company>(p.company);
+  const [areaIds, setAreaIds] = useState<number[]>(p.areas);
+  const [allAreas, setAllAreas] = useState<ActivityArea[]>([]);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    createClient()
+      .from("activity_areas")
+      .select("id, slug, name")
+      .order("sort_order")
+      .then(({ data }) => setAllAreas((data as ActivityArea[]) ?? []));
+  }, []);
+
+  const text = (k: keyof Company, label: string, hint?: string) => (
+    <Field label={label} hint={hint}>
+      <input value={(f[k] as string | null) ?? ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} className={inputClass} />
+    </Field>
+  );
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const chip = (on: boolean) =>
+    `rounded-full border px-2.5 py-1 text-xs ${on ? "border-gbd-navy bg-gbd-navy text-white" : "border-gbd-line bg-white text-gbd-navy"}`;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    const supabase = createClient();
+    let logo_path = f.logo_path;
+    if (logoFile) {
+      if (logoFile.size > 1024 * 1024) {
+        setBusy(false);
+        return setError("The logo must be smaller than 1 MB.");
+      }
+      const ext = logoFile.name.split(".").pop()?.toLowerCase() ?? "png";
+      const path = `${f.id}/logo-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+      const up = await supabase.storage.from(LOGO_BUCKET).upload(path, logoFile, { contentType: logoFile.type });
+      if (up.error) {
+        setBusy(false);
+        return setError(up.error.message);
+      }
+      if (f.logo_path) await supabase.storage.from(LOGO_BUCKET).remove([f.logo_path]);
+      logo_path = path;
+    }
+    const { error } = await supabase.rpc("update_company", {
+      p_company_id: f.id,
+      p: { ...f, logo_path, areas: areaIds },
+    });
+    setBusy(false);
+    if (error) return setError(error.message);
+    onDone("Company page updated.");
+  }
+
+  return (
+    <form onSubmit={save} className="mt-6 space-y-4 border-t border-gbd-line pt-6">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {text("name", "Company name")}
+        {text("legal_name", "Legal name", "As registered, e.g. ... Denizcilik Ltd. Sti.")}
+        {text("city", "City")}
+        {text("country", "Country")}
+        {text("phone", "Phone")}
+        {text("email", "E-mail")}
+        {text("website", "Website")}
+        {text("linkedin_url", "LinkedIn page", "https://www.linkedin.com/company/...")}
+      </div>
+      {text("address", "Address")}
+      <Field label="About the company">
+        <textarea rows={4} value={f.description ?? ""} onChange={(e) => setF({ ...f, description: e.target.value })} className={inputClass} />
+      </Field>
+      <div>
+        <span className="text-sm font-medium text-gbd-grey">Company type</span>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {COMPANY_TYPES.map((t) => (
+            <button key={t} type="button" onClick={() => setF({ ...f, types: toggle(f.types, t) })} className={chip(f.types.includes(t))}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <span className="text-sm font-medium text-gbd-grey">Activity areas</span>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {allAreas.map((a) => (
+            <button key={a.id} type="button" onClick={() => setAreaIds(toggle(areaIds, a.id))} className={chip(areaIds.includes(a.id))}>
+              {a.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Field label="Logo" hint="PNG, JPEG, WebP or SVG, up to 1 MB.">
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)} className="mt-1 block text-sm" />
+      </Field>
+      {error && <Message kind="error">{error}</Message>}
+      <div className="flex gap-2">
+        <button disabled={busy} className={primaryButton}>
+          {busy ? "Saving..." : "Save"}
+        </button>
+        <button type="button" onClick={onCancel} className={secondaryButton}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -121,6 +121,7 @@ function Dropdown({ group, path, isActive }: { group: NavGroup; path: string; is
 export const PORTAL_NAV: NavItem[] = [
   { href: "/portal", label: "Dashboard" },
   { href: "/portal/directory", label: "Member directory" },
+  { href: "/portal/companies", label: "Companies" },
   { href: "/portal/cv-bank", label: "CV bank" },
   { href: "/portal/announcements", label: "Announcements" },
   {
@@ -154,6 +155,7 @@ export const PORTAL_NAV: NavItem[] = [
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/members", label: "Members" },
+  { href: "/admin/companies", label: "Companies" },
   { href: "/admin/import", label: "Member import" },
   { href: "/admin/dues", label: "Dues" },
   {
