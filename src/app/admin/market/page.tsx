@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
 import { Field, Message, inputClass, primaryButton } from "@/components/form";
 import { Card, Muted } from "@/components/dashboard/card";
-import { INDEX_CODES, INDEX_LABELS } from "@/components/dashboard/indices-card";
+import { INDEX_BY_CODE, MANUAL_INDICES } from "@/lib/reference/indices";
+
+const INDEX_CODES = MANUAL_INDICES.map((i) => i.code);
 
 type Row = { id: number; code: string; as_of: string; value: number };
 
@@ -14,7 +16,7 @@ export default function AdminMarketPage() {
 }
 
 function load() {
-  return createClient().from("market_indices").select("id, code, as_of, value").order("as_of", { ascending: false }).limit(INDEX_CODES.length * 15);
+  return createClient().from("market_indices").select("id, code, as_of, value").order("as_of", { ascending: false }).limit(300);
 }
 
 function today() {
@@ -55,6 +57,7 @@ function Editor() {
   }
 
   const dates = [...new Set((rows ?? []).map((r) => r.as_of))];
+  const columns = [...new Set([...INDEX_CODES, ...(rows ?? []).map((r) => r.code)])];
 
   return (
     <main className="mx-auto grid w-full max-w-7xl gap-6 px-6 py-8 lg:grid-cols-3">
@@ -64,7 +67,7 @@ function Editor() {
             <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
           </Field>
           {INDEX_CODES.map((code) => (
-            <Field key={code} label={`${code} · ${INDEX_LABELS[code]}`}>
+            <Field key={code} label={`${code} · ${INDEX_BY_CODE.get(code)?.name} (${INDEX_BY_CODE.get(code)?.unit}, ${INDEX_BY_CODE.get(code)?.freq})`}>
               <input
                 inputMode="decimal"
                 value={values[code] ?? ""}
@@ -78,7 +81,8 @@ function Editor() {
             Kaydet
           </button>
           <p className="text-xs text-gbd-grey">
-            Baltic Exchange verileri lisanslıdır. Yalnızca GBD’nin üyeleriyle paylaşma hakkı olan değerleri girin. Aynı
+            BDI ve diğer kuru yük endeksleri, WCI, SCFI, CCFI, New ConTex ve HARPEX otomatik çekilir; burada yalnızca
+            otomatik gelmeyenleri girin. Baltic Exchange verileri lisanslıdır. Yalnızca GBD’nin üyeleriyle paylaşma hakkı olan değerleri girin. Aynı
             tarihi tekrar kaydetmek öncekinin üzerine yazar.
           </p>
         </form>
@@ -95,7 +99,7 @@ function Editor() {
               <thead className="text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
                   <th className="pb-2 pr-3 text-left">Tarih</th>
-                  {INDEX_CODES.map((c) => (
+                  {columns.map((c) => (
                     <th key={c} className="pb-2 pr-3 text-right">{c}</th>
                   ))}
                 </tr>
@@ -104,7 +108,7 @@ function Editor() {
                 {dates.map((d) => (
                   <tr key={d} className="border-t border-gbd-line/70">
                     <td className="py-1.5 pr-3">{d}</td>
-                    {INDEX_CODES.map((c) => {
+                    {columns.map((c) => {
                       const r = rows.find((x) => x.as_of === d && x.code === c);
                       return (
                         <td key={c} className="py-1.5 pr-3 text-right tabular-nums">
