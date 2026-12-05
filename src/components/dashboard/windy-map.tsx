@@ -5,15 +5,15 @@ import { Card } from "./card";
 import { AIS_AREAS } from "./ais-map";
 
 const LAYERS: { id: string; label: string }[] = [
-  { id: "wind", label: "Wind" },
-  { id: "gust", label: "Gusts" },
-  { id: "waves", label: "Waves" },
-  { id: "swell1", label: "Swell" },
-  { id: "currents", label: "Currents" },
-  { id: "rain", label: "Rain" },
-  { id: "visibility", label: "Visibility" },
-  { id: "temp", label: "Temperature" },
-  { id: "pressure", label: "Pressure" },
+  { id: "wind", label: "Rüzgâr" },
+  { id: "gust", label: "Hamle" },
+  { id: "waves", label: "Dalga" },
+  { id: "swell1", label: "Ölü dalga" },
+  { id: "currents", label: "Akıntı" },
+  { id: "rain", label: "Yağış" },
+  { id: "visibility", label: "Görüş" },
+  { id: "temp", label: "Sıcaklık" },
+  { id: "pressure", label: "Basınç" },
 ];
 
 // Windy.com weather map (free embed). Forecasts from ECMWF.
@@ -46,11 +46,11 @@ export function WindyMap({ height = 460, compact = false }: { height?: number; c
 
   return (
     <Card
-      title="Weather map"
+      title="Hava durumu haritası"
       action={
         compact ? (
           <a href="/portal/weather" className="text-gbd-blue hover:underline">
-            Full screen
+            Tam ekran
           </a>
         ) : (
           "Windy · ECMWF"
@@ -82,7 +82,7 @@ export function WindyMap({ height = 460, compact = false }: { height?: number; c
         </div>
       )}
       <iframe
-        title="Windy weather map"
+        title="Windy hava durumu haritası"
         src={`https://embed.windy.com/embed2.html?${p.toString()}`}
         className="w-full rounded-lg border border-gbd-line"
         style={{ height }}

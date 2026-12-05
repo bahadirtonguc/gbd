@@ -25,6 +25,7 @@ type Row = {
 };
 
 const STATUSES = ["active", "pending", "suspended", "ended"] as const;
+const STATUS_TR: Record<string, string> = { active: "aktif", pending: "beklemede", suspended: "askıda", ended: "sona erdi" };
 const EMPTY = { first_name: "", last_name: "", email: "", mobile: "", phone: "", city: "", company: "", title: "", membership_number: "", status: "active" };
 
 function fold(s: string) {
@@ -84,7 +85,7 @@ function Members() {
     const { error } = await createClient().rpc("admin_add_member", { p: form });
     setBusy(false);
     if (error) return setMsg({ kind: "error", text: error.message });
-    setMsg({ kind: "ok", text: `${form.first_name} ${form.last_name} added.` });
+    setMsg({ kind: "ok", text: `${form.first_name} ${form.last_name} eklendi.` });
     setForm(EMPTY);
     refresh();
   }
@@ -97,14 +98,14 @@ function Members() {
 
   async function remove(r: Row) {
     const name = `${r.first_name} ${r.last_name}`;
-    const warn = r.user_id ? "\n\nThis member has a portal account. The account stays but loses access." : "";
-    if (!confirm(`Delete ${name} and all their data (company links, membership, photo, CV)? This cannot be undone.${warn}`)) return;
+    const warn = r.user_id ? "\n\nBu üyenin portal hesabı var. Hesap kalır ama erişimini kaybeder." : "";
+    if (!confirm(`${name} ve tüm verileri (şirket bağlantıları, üyelik, fotoğraf, CV) silinsin mi? Bu işlem geri alınamaz.${warn}`)) return;
     const supabase = createClient();
     const { error } = await supabase.from("members").delete().eq("id", r.id);
     if (error) return setMsg({ kind: "error", text: error.message });
     if (r.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([r.photo_path]);
     if (r.cv_path) await supabase.storage.from(CV_BUCKET).remove([r.cv_path]);
-    setMsg({ kind: "ok", text: `${name} deleted.` });
+    setMsg({ kind: "ok", text: `${name} silindi.` });
     refresh();
   }
 
@@ -121,51 +122,51 @@ function Members() {
     <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-light uppercase text-gbd-navy">
-          Manage <span className="font-extrabold">members</span>
+          Üye <span className="font-extrabold">yönetimi</span>
         </h1>
         <button onClick={() => setShowForm((s) => !s)} className={primaryButton}>
-          {showForm ? "Close" : "Add member"}
+          {showForm ? "Kapat" : "Üye ekle"}
         </button>
       </div>
 
       {msg && <Message kind={msg.kind}>{msg.text}</Message>}
 
       {showForm && (
-        <Card title="New member">
+        <Card title="Yeni üye">
           <form onSubmit={add} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
-              <Field label="First name *">
+              <Field label="Ad *">
                 <input required value={form.first_name} onChange={set("first_name")} className={inputClass} />
               </Field>
-              <Field label="Last name *">
+              <Field label="Soyad *">
                 <input required value={form.last_name} onChange={set("last_name")} className={inputClass} />
               </Field>
-              <Field label="Member no" hint="Must be unique. Imports match on it.">
+              <Field label="Üye no" hint="Tekil olmalı. Aktarımlar bu numarayla eşleşir.">
                 <input value={form.membership_number} onChange={set("membership_number")} className={inputClass} />
               </Field>
-              <Field label="E-mail" hint="The member signs up with this address.">
+              <Field label="E-posta" hint="Üye bu adresle hesap oluşturur.">
                 <input type="email" value={form.email} onChange={set("email")} className={inputClass} />
               </Field>
-              <Field label="Mobile">
+              <Field label="Cep telefonu">
                 <input value={form.mobile} onChange={set("mobile")} className={inputClass} />
               </Field>
-              <Field label="Office phone">
+              <Field label="Ofis telefonu">
                 <input value={form.phone} onChange={set("phone")} className={inputClass} />
               </Field>
-              <Field label="Company" hint="Matched to an existing company by name, or created.">
+              <Field label="Şirket" hint="İsimle mevcut şirkete bağlanır, yoksa yeni şirket oluşturulur.">
                 <input value={form.company} onChange={set("company")} className={inputClass} />
               </Field>
-              <Field label="Title">
+              <Field label="Unvan">
                 <input value={form.title} onChange={set("title")} className={inputClass} />
               </Field>
-              <Field label="City">
+              <Field label="Şehir">
                 <input value={form.city} onChange={set("city")} className={inputClass} />
               </Field>
-              <Field label="Membership status">
+              <Field label="Üyelik durumu">
                 <select value={form.status} onChange={set("status")} className={inputClass}>
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {STATUS_TR[s]}
                     </option>
                   ))}
                 </select>
@@ -173,10 +174,10 @@ function Members() {
             </div>
             <div className="flex gap-3">
               <button type="submit" disabled={busy} className={primaryButton}>
-                {busy ? "Saving..." : "Add member"}
+                {busy ? "Kaydediliyor..." : "Üye ekle"}
               </button>
               <button type="button" onClick={() => setForm(EMPTY)} className={secondaryButton}>
-                Clear
+                Temizle
               </button>
             </div>
           </form>
@@ -184,12 +185,12 @@ function Members() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, e-mail, company, city, member no" className="w-full max-w-md rounded-md border border-gbd-line bg-white px-3 py-2 focus:border-gbd-blue focus:outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="İsim, e-posta, şirket, şehir, üye no ara" className="w-full max-w-md rounded-md border border-gbd-line bg-white px-3 py-2 focus:border-gbd-blue focus:outline-none" />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-44 rounded-md border border-gbd-line bg-white px-3 py-2">
-          <option value="">All statuses</option>
+          <option value="">Tüm durumlar</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {STATUS_TR[s]}
             </option>
           ))}
         </select>
@@ -200,23 +201,23 @@ function Members() {
         )}
       </div>
 
-      <Card title="Members">
+      <Card title="Üyeler">
         {!rows ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : list.length === 0 ? (
-          <Muted>No members found.</Muted>
+          <Muted>Üye bulunamadı.</Muted>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
                   <th className="pb-2 pr-3">No</th>
-                  <th className="pb-2 pr-3">Name</th>
-                  <th className="pb-2 pr-3">Company</th>
-                  <th className="pb-2 pr-3">City</th>
-                  <th className="pb-2 pr-3">E-mail</th>
-                  <th className="pb-2 pr-3">Account</th>
-                  <th className="pb-2 pr-3">Status</th>
+                  <th className="pb-2 pr-3">Ad soyad</th>
+                  <th className="pb-2 pr-3">Şirket</th>
+                  <th className="pb-2 pr-3">Şehir</th>
+                  <th className="pb-2 pr-3">E-posta</th>
+                  <th className="pb-2 pr-3">Hesap</th>
+                  <th className="pb-2 pr-3">Durum</th>
                   <th className="pb-2" />
                 </tr>
               </thead>
@@ -229,7 +230,7 @@ function Members() {
                       <td className="py-2 pr-3 tabular-nums text-gbd-grey">{ms?.membership_number ?? r.external_ref ?? ""}</td>
                       <td className="py-2 pr-3 font-semibold text-gbd-navy">
                         {r.first_name} {r.last_name}
-                        {r.is_listed && <span className="ml-1 text-[10px] font-bold uppercase text-emerald-600">listed</span>}
+                        {r.is_listed && <span className="ml-1 text-[10px] font-bold uppercase text-emerald-600">rehberde</span>}
                       </td>
                       <td className="py-2 pr-3">
                         {aff?.company?.name}
@@ -237,24 +238,24 @@ function Members() {
                       </td>
                       <td className="py-2 pr-3">{r.city}</td>
                       <td className="py-2 pr-3">{r.email}</td>
-                      <td className="py-2 pr-3">{r.user_id ? <span className="text-emerald-700">yes</span> : <span className="text-gbd-grey">no</span>}</td>
+                      <td className="py-2 pr-3">{r.user_id ? <span className="text-emerald-700">var</span> : <span className="text-gbd-grey">yok</span>}</td>
                       <td className="py-2 pr-3">
                         <select
                           value={ms?.status ?? ""}
                           onChange={(e) => setStatus(r, e.target.value)}
                           className={`rounded border border-gbd-line px-1 py-0.5 text-xs ${ms?.status === "active" ? "text-emerald-700" : "text-amber-700"}`}
                         >
-                          {!ms && <option value="">none</option>}
+                          {!ms && <option value="">yok</option>}
                           {STATUSES.map((s) => (
                             <option key={s} value={s}>
-                              {s}
+                              {STATUS_TR[s]}
                             </option>
                           ))}
                         </select>
                       </td>
                       <td className="py-2 text-right">
                         <button onClick={() => remove(r)} className="text-xs font-semibold text-red-600 hover:underline">
-                          Delete
+                          Sil
                         </button>
                       </td>
                     </tr>
@@ -262,7 +263,7 @@ function Members() {
                 })}
               </tbody>
             </table>
-            {list.length > 500 && <p className="pt-2 text-xs text-gbd-grey">Showing the first 500. Narrow the search to see others.</p>}
+            {list.length > 500 && <p className="pt-2 text-xs text-gbd-grey">İlk 500 kayıt gösteriliyor. Diğerleri için aramayı daraltın.</p>}
           </div>
         )}
       </Card>

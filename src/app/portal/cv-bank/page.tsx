@@ -1,5 +1,6 @@
 "use client";
 
+import { trError } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -75,24 +76,24 @@ function CvBank() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-light uppercase text-gbd-navy">
-            CV <span className="font-extrabold">bank</span>
+            CV <span className="font-extrabold">bankası</span>
           </h1>
-          <p className="text-gbd-grey">CVs shared by GBD members, for members only.</p>
+          <p className="text-gbd-grey">GBD üyelerinin paylaştığı CV’ler, yalnızca üyelere açık.</p>
         </div>
         <Link href="/portal/profile#cv" className={secondaryButton}>
-          Share my CV
+          CV’mi paylaş
         </Link>
       </div>
 
       <form onSubmit={search} className="grid gap-4 rounded-xl border border-gbd-line bg-gbd-mist/40 p-5 md:grid-cols-4">
         <label className="block md:col-span-2">
-          <span className="text-sm font-medium text-gbd-grey">Keyword</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="e.g. tanker chartering" />
+          <span className="text-sm font-medium text-gbd-grey">Anahtar kelime</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="ör. tanker chartering" />
         </label>
         <label className="block">
-          <span className="text-sm font-medium text-gbd-grey">Activity area</span>
+          <span className="text-sm font-medium text-gbd-grey">Faaliyet alanı</span>
           <select value={area} onChange={(e) => setArea(e.target.value)} className={inputClass}>
-            <option value="">All areas</option>
+            <option value="">Tüm alanlar</option>
             {areas.map((a) => (
               <option key={a.id} value={a.slug}>
                 {a.name}
@@ -102,17 +103,17 @@ function CvBank() {
         </label>
         <label className="flex items-center gap-2 self-end pb-2 text-sm">
           <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />
-          Open to opportunities only
+          Yalnızca fırsatlara açık olanlar
         </label>
         <div className="md:col-span-4">
           <button type="submit" className={primaryButton}>
-            Search
+            Ara
           </button>
         </div>
       </form>
 
-      {error && <p className="text-red-600">{error}</p>}
-      {rows && rows.length === 0 && <p className="text-gbd-grey">No CVs found.</p>}
+      {error && <p className="text-red-600">{trError(error)}</p>}
+      {rows && rows.length === 0 && <p className="text-gbd-grey">CV bulunamadı.</p>}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {rows?.map((r) => (
@@ -130,7 +131,7 @@ function CvBank() {
               </div>
             </div>
             {r.open_to_work && (
-              <span className="w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Open to opportunities</span>
+              <span className="w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Fırsatlara açık</span>
             )}
             {r.areas.length > 0 && (
               <div className="flex flex-wrap gap-1">
@@ -143,16 +144,16 @@ function CvBank() {
             )}
             <div className="mt-auto flex items-center justify-between pt-2">
               <button onClick={() => open(r.cv_path)} className={primaryButton}>
-                View CV
+                CV’yi görüntüle
               </button>
               {r.email && (
                 <a href={`mailto:${r.email}`} className="text-sm text-gbd-blue hover:underline">
-                  Contact
+                  İletişim
                 </a>
               )}
             </div>
             {r.cv_updated_at && (
-              <p className="text-xs text-gbd-grey">Updated {new Date(r.cv_updated_at).toLocaleDateString("en-GB")}</p>
+              <p className="text-xs text-gbd-grey">Updated {new Date(r.cv_updated_at).toLocaleDateString("tr-TR")}</p>
             )}
           </article>
         ))}

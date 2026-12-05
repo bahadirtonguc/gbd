@@ -19,9 +19,9 @@ export const SEGMENT_OPTIONS = [
 export const LANGUAGE_OPTIONS = ["Turkish", "English", "Greek", "Russian", "Ukrainian", "Arabic", "Persian", "German", "French", "Italian", "Spanish", "Chinese"];
 
 export const CONTACT_LABELS: Record<string, string> = {
-  email: "E-mail",
-  phone: "Office phone",
-  mobile: "Mobile",
+  email: "E-posta",
+  phone: "Ofis telefonu",
+  mobile: "Cep telefonu",
   whatsapp: "WhatsApp",
   telegram: "Telegram",
   wechat: "WeChat",
@@ -92,7 +92,7 @@ export function vcard(m: {
   if (m.website_url) lines.push(`URL:${m.website_url}`);
   if (m.linkedin_url) lines.push(`URL:${m.linkedin_url}`);
   if (m.office_address || m.city) lines.push(`ADR;TYPE=WORK:;;${esc(m.office_address ?? "")};${esc(m.city ?? "")};;;`);
-  lines.push("NOTE:GBD member", "END:VCARD");
+  lines.push("NOTE:GBD uyesi", "END:VCARD");
   return lines.join("\r\n");
 }
 

@@ -13,7 +13,7 @@ export default function MarketsPage() {
       {() => (
         <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
           <h1 className="text-3xl font-light uppercase text-gbd-navy">
-            Markets <span className="font-extrabold">&amp; news</span>
+            Piyasalar <span className="font-extrabold">ve haberler</span>
           </h1>
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6">

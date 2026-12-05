@@ -20,6 +20,27 @@ export const COMPANY_TYPES = [
   "Other",
 ];
 
+const TYPE_TR: Record<string, string> = {
+  Shipbroker: "Gemi brokeri",
+  Shipowner: "Armatör",
+  "Ship manager": "Gemi işletmecisi",
+  "Charterer / operator": "Kiracı / operatör",
+  "Port agency": "Gemi acentesi",
+  "Freight forwarder": "Forwarder",
+  "Ship chandler": "Gemi kumanyacısı",
+  "Bunker supplier": "Bunker tedarikçisi",
+  "Insurance / P&I": "Sigorta / P&I",
+  "Law firm": "Hukuk bürosu",
+  "Surveyor / inspection": "Sörvey / ekspertiz",
+  Shipyard: "Tersane",
+  "Port / terminal": "Liman / terminal",
+  "Bank / finance": "Banka / finans",
+  Other: "Diğer",
+};
+
+// Types are stored in English; shown in Turkish.
+export const typeLabel = (t: string) => TYPE_TR[t] ?? t;
+
 export type CompanyRow = {
   id: string;
   name: string;

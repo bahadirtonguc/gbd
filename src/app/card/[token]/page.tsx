@@ -5,7 +5,7 @@ import { PublicCard } from "./public-card";
 export default function CardPage() {
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-10">
-      <Suspense fallback={<p className="text-center text-gbd-grey">Loading...</p>}>
+      <Suspense fallback={<p className="text-center text-gbd-grey">Yükleniyor...</p>}>
         <PublicCard />
       </Suspense>
     </main>

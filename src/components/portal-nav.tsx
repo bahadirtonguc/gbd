@@ -119,63 +119,63 @@ function Dropdown({ group, path, isActive }: { group: NavGroup; path: string; is
 }
 
 export const PORTAL_NAV: NavItem[] = [
-  { href: "/portal", label: "Dashboard" },
-  { href: "/portal/directory", label: "Member directory" },
-  { href: "/portal/companies", label: "Companies" },
-  { href: "/portal/cv-bank", label: "CV bank" },
-  { href: "/portal/announcements", label: "Announcements" },
+  { href: "/portal", label: "Ana sayfa" },
+  { href: "/portal/directory", label: "Üye rehberi" },
+  { href: "/portal/companies", label: "Şirketler" },
+  { href: "/portal/cv-bank", label: "CV bankası" },
+  { href: "/portal/announcements", label: "Duyurular" },
   {
-    label: "Tools",
+    label: "Araçlar",
     sections: [
       {
-        title: "Live data",
+        title: "Canlı veriler",
         items: [
-          { href: "/portal/ais", label: "Live AIS", hint: "Ship positions, Turkish waters" },
-          { href: "/portal/weather", label: "Weather", hint: "Windy map and port weather" },
-          { href: "/portal/markets", label: "Markets & news", hint: "FX, freight indices, shipping news" },
-          { href: "/portal/bunkers", label: "Bunker prices", hint: "VLSFO, HSFO, MGO and cost calculator" },
+          { href: "/portal/ais", label: "Canlı AIS", hint: "Türk sularında gemi konumları" },
+          { href: "/portal/weather", label: "Hava durumu", hint: "Windy haritası ve liman hava durumu" },
+          { href: "/portal/markets", label: "Piyasalar ve haberler", hint: "Döviz, navlun endeksleri, denizcilik haberleri" },
+          { href: "/portal/bunkers", label: "Bunker fiyatları", hint: "VLSFO, HSFO, MGO ve maliyet hesabı" },
         ],
       },
       {
-        title: "Reference",
+        title: "Başvuru",
         items: [
-          { href: "/portal/ports", label: "Turkish ports", hint: "Interactive port map" },
-          { href: "/portal/distances", label: "Port distances", hint: "Sea routes and voyage days" },
-          { href: "/portal/vessel-types", label: "Vessel sizes", hint: "Capesize to VLCC, canal limits" },
-          { href: "/portal/glossary", label: "Abbreviations", hint: "Chartering and shipping terms" },
-          { href: "/portal/incoterms", label: "Incoterms 2020", hint: "Who pays, who bears the risk" },
+          { href: "/portal/ports", label: "Türk limanları", hint: "Etkileşimli liman haritası" },
+          { href: "/portal/distances", label: "Liman mesafeleri", hint: "Deniz rotaları ve sefer günleri" },
+          { href: "/portal/vessel-types", label: "Gemi boyutları", hint: "Capesize'dan VLCC'ye, kanal sınırları" },
+          { href: "/portal/glossary", label: "Kısaltmalar", hint: "Kiralama ve denizcilik terimleri" },
+          { href: "/portal/incoterms", label: "Incoterms 2020", hint: "Kim öder, risk kimde" },
         ],
       },
     ],
   },
-  { href: "/portal/membership", label: "My membership" },
-  { href: "/portal/profile", label: "My profile" },
+  { href: "/portal/membership", label: "Üyeliğim" },
+  { href: "/portal/profile", label: "Profilim" },
 ];
 
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/members", label: "Members" },
-  { href: "/admin/companies", label: "Companies" },
-  { href: "/admin/import", label: "Member import" },
-  { href: "/admin/dues", label: "Dues" },
+  { href: "/admin", label: "Genel bakış" },
+  { href: "/admin/members", label: "Üyeler" },
+  { href: "/admin/companies", label: "Şirketler" },
+  { href: "/admin/import", label: "Üye aktarımı" },
+  { href: "/admin/dues", label: "Aidatlar" },
   {
-    label: "Content",
+    label: "İçerik",
     sections: [
       {
-        title: "Publish",
+        title: "Yayın",
         items: [
-          { href: "/admin/announcements", label: "Announcements" },
-          { href: "/admin/events", label: "Events" },
+          { href: "/admin/announcements", label: "Duyurular" },
+          { href: "/admin/events", label: "Etkinlikler" },
         ],
       },
       {
-        title: "Market data",
+        title: "Piyasa verileri",
         items: [
-          { href: "/admin/market", label: "Freight indices" },
-          { href: "/admin/bunkers", label: "Bunker prices" },
+          { href: "/admin/market", label: "Navlun endeksleri" },
+          { href: "/admin/bunkers", label: "Bunker fiyatları" },
         ],
       },
     ],
   },
-  { href: "/portal", label: "Member portal" },
+  { href: "/portal", label: "Üye portalı" },
 ];

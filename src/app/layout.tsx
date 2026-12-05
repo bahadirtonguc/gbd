@@ -9,13 +9,13 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
-  title: "GBD Member Portal",
-  description: "Member portal of the Turkish Shipbrokers Association (GBD)",
+  title: "GBD Üye Portalı",
+  description: "Gemi Brokerleri Derneği (GBD) üye portalı",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="tr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <div className="flex flex-1 flex-col">{children}</div>

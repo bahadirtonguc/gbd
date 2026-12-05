@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type { WeatherData } from "@/lib/feeds/weather";
-import { CARGO_TYPES, REGION_COLORS, TURKISH_PORTS, type CargoType, type Region, type TurkishPort } from "@/lib/reference/turkish-ports";
+import { CARGO_TR, CARGO_TYPES, REGION_COLORS, REGION_TR, TURKISH_PORTS, type CargoType, type Region, type TurkishPort } from "@/lib/reference/turkish-ports";
 import { Card } from "./card";
 import { fmtNumber } from "./format";
 import { useJson } from "./use-json";
@@ -103,34 +103,34 @@ export function PortsMap() {
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${on ? "border-gbd-navy bg-white" : "border-gbd-line bg-gbd-mist/50 text-gbd-grey line-through"}`}
               >
                 <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: REGION_COLORS[r] }} />
-                {r}
+                {REGION_TR[r]}
               </button>
             );
           })}
           <select value={cargo} onChange={(e) => setCargo(e.target.value as CargoType | "")} className="rounded-md border border-gbd-line px-2 py-1 text-sm">
-            <option value="">All cargo types</option>
+            <option value="">Tüm yük türleri</option>
             {CARGO_TYPES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>{CARGO_TR[c]}</option>
             ))}
           </select>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search port or terminal" className="min-w-48 flex-1 rounded-md border border-gbd-line px-3 py-1 text-sm" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Liman veya terminal ara" className="min-w-48 flex-1 rounded-md border border-gbd-line px-3 py-1 text-sm" />
         </div>
         <div ref={el} className="z-0 h-[600px] w-full rounded-xl border border-gbd-line" />
         <p className="text-xs text-gbd-grey">
-          Click a port for details. Grey dots are the Turkish Straits. Positions and terminal lists are approximate; check with
-          the port or the agent before relying on them.
+          Ayrıntılar için bir limana tıklayın. Gri noktalar Türk Boğazlarıdır. Konumlar ve terminal listeleri yaklaşıktır;
+          kullanmadan önce liman veya acenteyle teyit edin.
         </p>
       </div>
 
       <div className="space-y-4">
         {selected ? (
-          <Card title={selected.name} action={selected.region}>
+          <Card title={selected.name} action={REGION_TR[selected.region]}>
             <div className="space-y-3 text-sm">
               {selected.types.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {selected.types.map((t) => (
                     <span key={t} className="rounded bg-gbd-mist px-2 py-0.5 text-xs font-semibold text-gbd-navy">
-                      {t}
+                      {CARGO_TR[t]}
                     </span>
                   ))}
                 </div>
@@ -138,7 +138,7 @@ export function PortsMap() {
               <p>{selected.notes}</p>
               {selected.terminals && (
                 <p>
-                  <span className="font-semibold text-gbd-navy">Terminals: </span>
+                  <span className="font-semibold text-gbd-navy">Terminaller: </span>
                   {selected.terminals}
                 </p>
               )}
@@ -148,7 +148,7 @@ export function PortsMap() {
               </p>
 
               <div className="rounded-lg bg-gbd-mist/50 p-3">
-                <div className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Weather now</div>
+                <div className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Şu anki hava</div>
                 {wx && wx.windKn !== null ? (
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div>
@@ -159,22 +159,22 @@ export function PortsMap() {
                     </div>
                     <div>
                       <div className="text-lg font-bold text-gbd-navy">{wx.waveM !== null ? `${fmtNumber(wx.waveM, 1)} m` : "-"}</div>
-                      <div className="text-xs text-gbd-grey">waves</div>
+                      <div className="text-xs text-gbd-grey">dalga</div>
                     </div>
                     <div>
                       <div className="text-lg font-bold text-gbd-navy">{wx.temperature !== null ? `${fmtNumber(wx.temperature, 0)}°C` : "-"}</div>
-                      <div className="text-xs text-gbd-grey">air</div>
+                      <div className="text-xs text-gbd-grey">hava</div>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-gbd-grey">{weather ? "No data for this point." : "Loading..."}</p>
+                  <p className="text-xs text-gbd-grey">{weather ? "Bu nokta için veri yok." : "Yükleniyor..."}</p>
                 )}
               </div>
 
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
                 {selected.locode && (
                   <a href={`/portal/distances?from=${selected.locode}&name=${encodeURIComponent(selected.name)}`} className="text-gbd-blue hover:underline">
-                    Distances from here
+                    Buradan mesafeler
                   </a>
                 )}
                 <a
@@ -183,7 +183,7 @@ export function PortsMap() {
                   rel="noopener noreferrer"
                   className="text-gbd-blue hover:underline"
                 >
-                  Ships here (VesselFinder)
+                  Buradaki gemiler (VesselFinder)
                 </a>
                 <a
                   href={`https://www.marinetraffic.com/en/ais/home/centerx:${selected.lon}/centery:${selected.lat}/zoom:12`}
@@ -205,12 +205,12 @@ export function PortsMap() {
             </div>
           </Card>
         ) : (
-          <Card title="Turkish ports">
-            <p className="text-sm text-gbd-grey">Click a port on the map or in the list.</p>
+          <Card title="Türk limanları">
+            <p className="text-sm text-gbd-grey">Haritadan veya listeden bir liman seçin.</p>
           </Card>
         )}
 
-        <Card title="Ports" action={`${visible.length}`}>
+        <Card title="Limanlar" action={`${visible.length}`}>
           <ul className="max-h-[360px] divide-y divide-gbd-line/70 overflow-auto text-sm">
             {visible.map((p) => (
               <li key={p.id}>

@@ -16,14 +16,14 @@ function Bunkers() {
   return (
     <main className="mx-auto w-full max-w-7xl space-y-4 px-6 py-8">
       <h1 className="text-3xl font-light uppercase text-gbd-navy">
-        Bunker <span className="font-extrabold">prices</span>
+        Bunker <span className="font-extrabold">fiyatları</span>
       </h1>
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <Card title="Delivered prices, USD per tonne" action={latest ? `Updated ${fmtDate(latest)}` : undefined} className="lg:col-span-2">
+        <Card title="Teslim fiyatları, USD/ton" action={latest ? `Güncelleme: ${fmtDate(latest)}` : undefined} className="lg:col-span-2">
           {!rows ? (
-            <Muted>Loading...</Muted>
+            <Muted>Yükleniyor...</Muted>
           ) : rows.length === 0 ? (
-            <Muted>No bunker prices available right now.</Muted>
+            <Muted>Şu anda bunker fiyatı yok.</Muted>
           ) : (
             <BunkerTable rows={rows} />
           )}
@@ -38,8 +38,8 @@ function Bunkers() {
               <FeedNote />
             </div>
             <p className="pt-1">
-              Indicative prices for information only. Change is since the previous entry; red means more
-              expensive. Ask your bunker supplier for a firm quote.
+              Fiyatlar yalnızca bilgi amaçlıdır. Değişim bir önceki kayda göredir; kırmızı, fiyatın arttığını gösterir.
+              Kesin fiyat için bunker tedarikçinizden teklif alın.
             </p>
           </dl>
         </Card>

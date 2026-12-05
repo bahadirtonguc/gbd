@@ -32,11 +32,11 @@ export function useBunkerPrices(limit = 1500) {
 export function FeedNote() {
   return (
     <p className="text-xs text-gbd-grey">
-      {BUNKER_FEED_PORT}: automatic daily average of 20 major bunkering ports (HSFO = IFO 380), source{" "}
+      {BUNKER_FEED_PORT}: 20 büyük bunker limanının otomatik günlük ortalaması (HSFO = IFO 380), kaynak{" "}
       <a href={BUNKER_FEED_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline">
         {BUNKER_FEED_SOURCE.label}
       </a>
-      . Other ports are entered by GBD.
+      . Diğer limanları GBD girer.
     </p>
   );
 }
@@ -97,13 +97,13 @@ export function BunkerTable({ rows, grades = [...BUNKER_GRADES], spark = true }:
       <table className="w-full text-sm">
         <thead className="text-xs uppercase tracking-wide text-gbd-grey">
           <tr>
-            <th className="pb-2 text-left">Port</th>
+            <th className="pb-2 text-left">Liman</th>
             {grades.map((g) => (
               <th key={g} className="pb-2 pl-3 text-right" title={GRADE_INFO[g]}>
                 {g}
               </th>
             ))}
-            <th className="pb-2 pl-3 text-right">Date</th>
+            <th className="pb-2 pl-3 text-right">Tarih</th>
           </tr>
         </thead>
         <tbody>
@@ -130,11 +130,11 @@ export function BunkerTable({ rows, grades = [...BUNKER_GRADES], spark = true }:
 export function BunkerCard() {
   const rows = useBunkerPrices(400);
   return (
-    <Card title="Bunker prices" action={<a href="/portal/bunkers" className="text-gbd-blue hover:underline">USD/mt · All</a>}>
+    <Card title="Bunker fiyatları" action={<a href="/portal/bunkers" className="text-gbd-blue hover:underline">USD/ton · Tümü</a>}>
       {!rows ? (
-        <Muted>Loading...</Muted>
+        <Muted>Yükleniyor...</Muted>
       ) : rows.length === 0 ? (
-        <Muted>No bunker prices available right now.</Muted>
+        <Muted>Şu anda bunker fiyatı yok.</Muted>
       ) : (
         <BunkerTable rows={rows} grades={["VLSFO", "HSFO", "MGO"]} spark={false} />
       )}
@@ -170,11 +170,11 @@ export function BunkerCalculator({ rows }: { rows: BunkerRow[] }) {
   );
 
   return (
-    <Card title="Voyage bunker cost">
+    <Card title="Sefer bunker maliyeti">
       <div className="space-y-3 text-sm">
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-xs font-medium text-gbd-grey">Bunkering port</span>
+            <span className="text-xs font-medium text-gbd-grey">Bunker limanı</span>
             <select value={port} onChange={(e) => setPort(e.target.value)} className={inputClass}>
               {portList.map((p) => (
                 <option key={p}>{p}</option>
@@ -182,38 +182,38 @@ export function BunkerCalculator({ rows }: { rows: BunkerRow[] }) {
             </select>
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-gbd-grey">Main fuel</span>
+            <span className="text-xs font-medium text-gbd-grey">Ana yakıt</span>
             <select value={grade} onChange={(e) => setGrade(e.target.value as BunkerGrade)} className={inputClass}>
               <option>VLSFO</option>
               <option>HSFO</option>
             </select>
           </label>
-          {num(seaDays, setSeaDays, "Days at sea")}
-          {num(seaCons, setSeaCons, "Consumption at sea (mt/day)")}
-          {num(portDays, setPortDays, "Days in port")}
-          {num(portCons, setPortCons, "MGO in port (mt/day)")}
-          {num(manual.main, (v) => setManual((m) => ({ ...m, main: v })), `${grade} price (blank = ${fmtNumber(Number(s.get(`${port}|${grade}`)?.[0]?.price ?? 0), 0)})`)}
-          {num(manual.mgo, (v) => setManual((m) => ({ ...m, mgo: v })), `MGO price (blank = ${fmtNumber(Number(s.get(`${port}|MGO`)?.[0]?.price ?? 0), 0)})`)}
+          {num(seaDays, setSeaDays, "Denizde gün")}
+          {num(seaCons, setSeaCons, "Denizde tüketim (ton/gün)")}
+          {num(portDays, setPortDays, "Limanda gün")}
+          {num(portCons, setPortCons, "Limanda MGO (ton/gün)")}
+          {num(manual.main, (v) => setManual((m) => ({ ...m, main: v })), `${grade} fiyatı (boş = ${fmtNumber(Number(s.get(`${port}|${grade}`)?.[0]?.price ?? 0), 0)})`)}
+          {num(manual.mgo, (v) => setManual((m) => ({ ...m, mgo: v })), `MGO fiyatı (boş = ${fmtNumber(Number(s.get(`${port}|MGO`)?.[0]?.price ?? 0), 0)})`)}
         </div>
         <div className="rounded-lg bg-gbd-mist/60 p-3">
           <div className="flex justify-between">
             <span>
-              {grade}: {fmtNumber(result.mainT, 1)} mt x {fmtNumber(mainPrice, 0)}
+              {grade}: {fmtNumber(result.mainT, 1)} ton x {fmtNumber(mainPrice, 0)}
             </span>
             <span className="tabular-nums">USD {fmtNumber(result.mainT * mainPrice, 0)}</span>
           </div>
           <div className="flex justify-between">
             <span>
-              MGO: {fmtNumber(result.mgoT, 1)} mt x {fmtNumber(mgoPrice, 0)}
+              MGO: {fmtNumber(result.mgoT, 1)} ton x {fmtNumber(mgoPrice, 0)}
             </span>
             <span className="tabular-nums">USD {fmtNumber(result.mgoT * mgoPrice, 0)}</span>
           </div>
           <div className="mt-1 flex justify-between border-t border-gbd-line pt-1 text-base font-bold text-gbd-navy">
-            <span>Total bunker cost</span>
+            <span>Toplam bunker maliyeti</span>
             <span className="tabular-nums">USD {fmtNumber(result.cost, 0)}</span>
           </div>
         </div>
-        <p className="text-xs text-gbd-grey">Tip: take the days at sea from the port distance tool.</p>
+        <p className="text-xs text-gbd-grey">İpucu: denizde gün sayısını liman mesafeleri aracından alın.</p>
       </div>
     </Card>
   );

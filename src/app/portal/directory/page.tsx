@@ -1,5 +1,6 @@
 "use client";
 
+import { trError } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
@@ -73,42 +74,42 @@ function Directory({ email }: { email: string }) {
   return (
     <main className="mx-auto w-full max-w-7xl space-y-8 px-6 py-10">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gbd-blue">Signed in as {email}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gbd-blue">{email} olarak giriş yapıldı</p>
         <h1 className="mt-1 text-3xl font-light uppercase text-gbd-navy">
-          Member <span className="font-extrabold">directory</span>
+          Üye <span className="font-extrabold">rehberi</span>
         </h1>
       </div>
 
       <form onSubmit={onSubmit} className="grid gap-4 rounded-xl border border-gbd-line bg-gbd-mist/40 p-5 md:grid-cols-4">
         <label className="block md:col-span-2">
-          <span className="text-sm font-medium text-gbd-grey">Name, company, title, segment or language</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="e.g. Deniz Shipping" />
+          <span className="text-sm font-medium text-gbd-grey">İsim, şirket, unvan, segment veya dil</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="ör. Deniz Shipping" />
         </label>
         <label className="block">
-          <span className="text-sm font-medium text-gbd-grey">City</span>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} placeholder="e.g. Iskenderun" />
+          <span className="text-sm font-medium text-gbd-grey">Şehir</span>
+          <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} placeholder="ör. Iskenderun" />
         </label>
         <label className="block">
-          <span className="text-sm font-medium text-gbd-grey">Activity area</span>
+          <span className="text-sm font-medium text-gbd-grey">Faaliyet alanı</span>
           <select value={area} onChange={(e) => setArea(e.target.value)} className={inputClass}>
-            <option value="">All areas</option>
+            <option value="">Tüm alanlar</option>
             {areas.map((a) => (
               <option key={a.id} value={a.slug}>{a.name}</option>
             ))}
           </select>
         </label>
         <div className="flex gap-3 md:col-span-4">
-          <button type="submit" disabled={busy} className={primaryButton}>{busy ? "Searching..." : "Search"}</button>
-          <button type="button" onClick={clear} className={secondaryButton}>Clear</button>
+          <button type="submit" disabled={busy} className={primaryButton}>{busy ? "Aranıyor..." : "Ara"}</button>
+          <button type="button" onClick={clear} className={secondaryButton}>Temizle</button>
         </div>
       </form>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-600">{trError(error)}</p>}
 
       {results && (
         <section className="space-y-4">
           <p className="text-sm text-gbd-grey">
-            {results.length === 0 ? "No members found." : `${results.length} member${results.length === 1 ? "" : "s"} found.`}
+            {results.length === 0 ? "Üye bulunamadı." : `${results.length} üye bulundu.`}
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             {results.map((m) => (
@@ -139,11 +140,18 @@ function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
           <p className="text-gbd-ink">
             {m.title}
             {m.title && m.company_name && " · "}
-            {m.company_name && <span className="font-semibold">{m.company_name}</span>}
+            {m.company_name &&
+              (m.company_id ? (
+                <a href={`/portal/companies/${m.company_id}`} className="font-semibold text-gbd-navy hover:text-gbd-blue hover:underline">
+                  {m.company_name}
+                </a>
+              ) : (
+                <span className="font-semibold">{m.company_name}</span>
+              ))}
           </p>
         )}
         <p className="text-sm text-gbd-grey">
-          {[city, years !== null && years >= 0 ? `${years} years in shipping` : null, m.languages.length ? m.languages.join(", ") : null]
+          {[city, years !== null && years >= 0 ? `${years} yıldır denizcilikte` : null, m.languages.length ? m.languages.join(", ") : null]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -163,7 +171,7 @@ function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
               <li key={l.key} className="min-w-0 truncate">
                 <span className="text-xs text-gbd-grey">
                   {l.label}
-                  {m.preferred_contact === l.key && <span className="ml-1 rounded bg-gbd-gold px-1 text-[10px] font-bold uppercase text-gbd-navy">preferred</span>}
+                  {m.preferred_contact === l.key && <span className="ml-1 rounded bg-gbd-gold px-1 text-[10px] font-bold uppercase text-gbd-navy">tercih</span>}
                   :{" "}
                 </span>
                 {l.href ? (
@@ -180,11 +188,11 @@ function MemberCard({ m, photo }: { m: DirectoryEntry; photo: string | null }) {
         {m.office_address && <p className="whitespace-pre-line pt-1 text-xs text-gbd-grey">{m.office_address}</p>}
         <div className="flex flex-wrap gap-x-4 pt-1 text-sm font-semibold">
           {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">LinkedIn</a>}
-          {web && <a href={web} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">Website</a>}
+          {web && <a href={web} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">Web sitesi</a>}
           <button type="button" onClick={() => downloadVcard(`${m.first_name}-${m.last_name}`, vcard(m))} className="text-gbd-blue hover:underline">
-            Save contact (vCard)
+            Rehbere kaydet (vCard)
           </button>
-          <a href={`/portal/members/${m.member_id}`} className="text-gbd-blue hover:underline">Full profile</a>
+          <a href={`/portal/members/${m.member_id}`} className="text-gbd-blue hover:underline">Tüm profil</a>
         </div>
         {m.bio && <p className="whitespace-pre-line pt-2 text-sm text-gbd-ink">{m.bio}</p>}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import type { NewsData } from "@/lib/feeds/news";
+import { useState } from "react";
+import type { NewsData, NewsItem, NewsLang } from "@/lib/feeds/news";
 import { Card, Muted } from "./card";
 import { timeAgo } from "./format";
 import { useJson } from "./use-json";
@@ -8,7 +9,7 @@ import { useNow } from "./clocks";
 
 export function NewsTicker() {
   const { data } = useJson<NewsData>("/api/feeds/news");
-  const items = data?.items.slice(0, 20) ?? [];
+  const items = mix(data?.items ?? []).slice(0, 24);
   if (items.length === 0) return <div className="h-10 bg-gbd-navy" />;
   const row = (hidden: boolean) => (
     <div className="flex shrink-0 gap-10 pr-10" aria-hidden={hidden}>
@@ -30,7 +31,7 @@ export function NewsTicker() {
   return (
     <div className="group flex h-10 items-center overflow-hidden bg-gbd-navy text-sm text-white">
       <span className="z-10 flex h-full shrink-0 items-center bg-gbd-gold px-4 text-xs font-extrabold uppercase tracking-widest text-gbd-navy">
-        Shipping news
+        Denizcilik haberleri
       </span>
       <div className="flex animate-[ticker_160s_linear_infinite] group-hover:[animation-play-state:paused] motion-reduce:animate-none">
         {row(false)}
@@ -40,23 +41,44 @@ export function NewsTicker() {
   );
 }
 
+// Turkish and international headlines, alternating.
+function mix(items: NewsItem[]) {
+  const tr = items.filter((i) => i.lang === "tr");
+  const en = items.filter((i) => i.lang !== "tr");
+  const out: NewsItem[] = [];
+  for (let i = 0; i < Math.max(tr.length, en.length); i++) {
+    if (tr[i]) out.push(tr[i]);
+    if (en[i]) out.push(en[i]);
+  }
+  return out;
+}
+
 export function NewsList({ limit = 12 }: { limit?: number }) {
   const { data, error } = useJson<NewsData>("/api/feeds/news");
   const now = useNow();
-  return (
-    <Card
-      title="Maritime news"
-      action={data ? `${data.sources.filter((s) => s.ok).length} sources` : undefined}
+  const [lang, setLang] = useState<NewsLang>("tr");
+  const hasTr = !!data?.items.some((i) => i.lang === "tr");
+  const shown = (data?.items ?? []).filter((i) => i.lang === (hasTr ? lang : "en")).slice(0, limit);
+  const tab = (l: NewsLang, label: string) => (
+    <button
+      type="button"
+      onClick={() => setLang(l)}
+      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${lang === l ? "bg-gbd-navy text-white" : "text-gbd-grey hover:text-gbd-navy"}`}
     >
+      {label}
+    </button>
+  );
+  return (
+    <Card title="Denizcilik haberleri" action={hasTr ? <span className="flex gap-1">{tab("tr", "Türkiye")}{tab("en", "Dünya")}</span> : undefined}>
       {error ? (
-        <Muted>News is not available right now.</Muted>
+        <Muted>Haberler şu anda alınamıyor.</Muted>
       ) : !data ? (
-        <Muted>Loading...</Muted>
-      ) : data.items.length === 0 ? (
-        <Muted>No headlines right now.</Muted>
+        <Muted>Yükleniyor...</Muted>
+      ) : shown.length === 0 ? (
+        <Muted>Şu anda haber yok.</Muted>
       ) : (
         <ul className="divide-y divide-gbd-line/70">
-          {data.items.slice(0, limit).map((i) => (
+          {shown.map((i) => (
             <li key={i.link} className="py-2.5">
               <a href={i.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-gbd-ink hover:text-gbd-blue">
                 {i.title}

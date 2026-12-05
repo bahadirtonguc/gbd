@@ -15,7 +15,7 @@ export type Segment = { id: string; title: string; unit: string; classes: SizeCl
 export const SEGMENTS: Segment[] = [
   {
     id: "dry",
-    title: "Dry bulk",
+    title: "Kuru dökme",
     unit: "dwt",
     classes: [
       { name: "Mini bulker / Coaster", min: 1000, max: 10000, typical: "3,000-8,000 dwt", notes: "Short-sea and river trades; Med and Black Sea coasting." },
@@ -34,7 +34,7 @@ export const SEGMENTS: Segment[] = [
   },
   {
     id: "tanker",
-    title: "Tankers",
+    title: "Tankerler",
     unit: "dwt",
     footnote:
       "Product tankers use the MR / LR names; crude tankers use Panamax, Aframax, Suezmax, VLCC. AFRA (Average Freight Rate Assessment) scale: GP 16.5-25k, MR 25-45k, LR1 45-80k, LR2 80-160k, VLCC 160-320k, ULCC 320-550k.",
@@ -51,7 +51,7 @@ export const SEGMENTS: Segment[] = [
   },
   {
     id: "gas",
-    title: "Gas carriers",
+    title: "Gaz taşıyıcılar",
     unit: "cbm",
     classes: [
       { name: "SGC (Small Gas Carrier)", min: 1000, max: 15000, typical: "3,500-12,000 cbm", notes: "Pressurised or semi-refrigerated LPG and petrochemical gases." },
@@ -66,7 +66,7 @@ export const SEGMENTS: Segment[] = [
   },
   {
     id: "container",
-    title: "Container ships",
+    title: "Konteyner gemileri",
     unit: "TEU",
     classes: [
       { name: "Small feeder", min: 100, max: 1000, typical: "500-1,000 TEU", notes: "Regional feeding, Black Sea and Med islands." },

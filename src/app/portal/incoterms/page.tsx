@@ -10,19 +10,21 @@ export default function IncotermsPage() {
 }
 
 const COLUMNS: { key: "exportClearance" | "mainCarriage" | "insurance" | "unloading" | "importClearance" | "vessel"; label: string }[] = [
-  { key: "exportClearance", label: "Export clearance" },
-  { key: "mainCarriage", label: "Main carriage" },
-  { key: "vessel", label: "Fixes the ship" },
-  { key: "insurance", label: "Insurance" },
-  { key: "unloading", label: "Unloading at destination" },
-  { key: "importClearance", label: "Import clearance & duties" },
+  { key: "exportClearance", label: "İhracat gümrüğü" },
+  { key: "mainCarriage", label: "Ana taşıma" },
+  { key: "vessel", label: "Gemiyi kiralayan" },
+  { key: "insurance", label: "Sigorta" },
+  { key: "unloading", label: "Varışta boşaltma" },
+  { key: "importClearance", label: "İthalat gümrüğü ve vergiler" },
 ];
 
+const MODE_TR = { "Sea and inland waterway": "Deniz ve iç su yolu", "Any mode": "Tüm taşıma türleri" } as const;
+
 function Cell({ who }: { who: Party }) {
-  if (who === "-") return <span className="text-gbd-grey">not required</span>;
+  if (who === "-") return <span className="text-gbd-grey">gerekmez</span>;
   return (
     <span className={`rounded px-2 py-0.5 text-xs font-bold ${who === "Seller" ? "bg-gbd-navy text-white" : "bg-gbd-gold text-gbd-navy"}`}>
-      {who}
+      {who === "Seller" ? "Satıcı" : "Alıcı"}
     </span>
   );
 }
@@ -37,12 +39,12 @@ function Incoterms() {
         <h1 className="text-3xl font-light uppercase text-gbd-navy">
           Incoterms<sup className="text-base">®</sup> <span className="font-extrabold">2020</span>
         </h1>
-        <p className="text-gbd-grey">Who does what under each of the 11 ICC trade terms. A summary: the ICC rules text governs.</p>
+        <p className="text-gbd-grey">11 ICC teslim şekline göre kim neyi üstlenir. Bu bir özettir; esas olan ICC kurallarının metnidir.</p>
       </div>
 
       {(["Sea and inland waterway", "Any mode"] as const).map((mode) => (
         <div key={mode} className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-gbd-blue">{mode}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-gbd-blue">{MODE_TR[mode]}</p>
           <div className="flex flex-wrap gap-2">
             {INCOTERMS.filter((t) => t.mode === mode).map((t) => (
               <button
@@ -58,11 +60,11 @@ function Incoterms() {
         </div>
       ))}
 
-      <Card title={`${term.code} · ${term.name}`} action={`Group ${term.group} · ${term.mode}`}>
+      <Card title={`${term.code} · ${term.name}`} action={`${term.group} grubu · ${MODE_TR[term.mode]}`}>
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-3">
             <div className="rounded-lg border-l-4 border-gbd-gold bg-gbd-mist/60 p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-gbd-blue">Risk passes to the buyer</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-gbd-blue">Riskin alıcıya geçtiği an</p>
               <p className="mt-1 font-semibold">{term.risk}</p>
             </div>
             <p>{term.notes}</p>
@@ -78,12 +80,12 @@ function Incoterms() {
         </div>
       </Card>
 
-      <Card title="All terms at a glance">
+      <Card title="Tüm terimler bir bakışta">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-gbd-grey">
               <tr>
-                <th className="pb-2 pr-3">Term</th>
+                <th className="pb-2 pr-3">Terim</th>
                 {COLUMNS.map((c) => (
                   <th key={c.key} className="pb-2 pr-3">
                     {c.label}
@@ -110,7 +112,7 @@ function Incoterms() {
         </div>
       </Card>
 
-      <Card title="Notes for brokers">
+      <Card title="Brokerler için notlar">
         <ul className="list-disc space-y-2 pl-5 text-sm">
           {INCOTERM_TIPS.map((t) => (
             <li key={t}>{t}</li>

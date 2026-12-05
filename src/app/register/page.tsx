@@ -16,8 +16,8 @@ export default function RegisterPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError("Use at least 8 characters for the password.");
-    if (password !== repeat) return setError("The two passwords do not match.");
+    if (password.length < 8) return setError("Şifre en az 8 karakter olmalı.");
+    if (password !== repeat) return setError("İki şifre aynı değil.");
     setBusy(true);
     const { error } = await createClient().auth.signUp({
       email,
@@ -31,43 +31,43 @@ export default function RegisterPage() {
 
   if (sent) {
     return (
-      <AuthCard title="Check your e-mail">
+      <AuthCard title="E-postanızı kontrol edin">
         <Message kind="ok">
-          We sent a confirmation link to <strong>{email}</strong>. Open it to activate your account.
+          <strong>{email}</strong> adresine bir doğrulama bağlantısı gönderdik. Hesabınızı etkinleştirmek için bağlantıyı açın.
         </Message>
         <p className="text-sm text-gbd-grey">
-          Your account is connected to your member record when the e-mail matches the one GBD has on file.
+          E-posta adresiniz GBD kayıtlarındakiyle aynıysa hesabınız üye kaydınıza otomatik bağlanır.
         </p>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title="Create account">
+    <AuthCard title="Hesap oluştur">
       <p className="text-sm text-gbd-grey">
-        For GBD members. Use the e-mail address GBD has on file for you.
+        GBD üyeleri için. GBD kayıtlarındaki e-posta adresinizi kullanın.
       </p>
       <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="E-mail">
+        <Field label="E-posta">
           <input type="email" required autoComplete="email" value={email}
             onChange={(e) => setEmail(e.target.value)} className={inputClass} />
         </Field>
-        <Field label="Password" hint="At least 8 characters.">
+        <Field label="Şifre" hint="En az 8 karakter.">
           <input type="password" required autoComplete="new-password" value={password}
             onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         </Field>
-        <Field label="Repeat password">
+        <Field label="Şifre (tekrar)">
           <input type="password" required autoComplete="new-password" value={repeat}
             onChange={(e) => setRepeat(e.target.value)} className={inputClass} />
         </Field>
         {error && <Message kind="error">{error}</Message>}
         <button type="submit" disabled={busy} className={`w-full ${primaryButton}`}>
-          {busy ? "Creating..." : "Create account"}
+          {busy ? "Oluşturuluyor..." : "Hesap oluştur"}
         </button>
       </form>
       <p className="text-sm">
-        Already have an account?{" "}
-        <Link href="/login" className="text-gbd-blue hover:underline">Sign in</Link>
+        Hesabınız var mı?{" "}
+        <Link href="/login" className="text-gbd-blue hover:underline">Giriş yapın</Link>
       </p>
     </AuthCard>
   );

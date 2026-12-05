@@ -1,5 +1,6 @@
 "use client";
 
+import { trError } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Card, Muted } from "./card";
@@ -49,7 +50,7 @@ export function AttachmentList({ files }: { files: Attachment[] }) {
           <span className="shrink-0 text-xs text-gbd-grey">{fmtSize(f.size)}</span>
         </button>
       ))}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-600">{trError(error)}</p>}
     </div>
   );
 }
@@ -62,9 +63,9 @@ export function AnnouncementItem({ a, defaultOpen = false }: { a: Announcement; 
     <li className={a.pinned ? "rounded-lg border-l-4 border-gbd-gold bg-gbd-mist/60 p-3" : ""}>
       <button type="button" onClick={() => setOpen((o) => !o)} className="block w-full text-left" aria-expanded={open}>
         <p className="text-xs uppercase tracking-wide text-gbd-grey">
-          {a.pinned && <span className="mr-2 font-bold text-gbd-navy">Pinned</span>}
+          {a.pinned && <span className="mr-2 font-bold text-gbd-navy">Sabitlendi</span>}
           {fmtDate(a.published_at)}
-          {files.length > 0 && <span className="ml-2 normal-case">· {files.length} attachment{files.length > 1 ? "s" : ""}</span>}
+          {files.length > 0 && <span className="ml-2 normal-case">· {files.length} ek</span>}
         </p>
         <h3 className="flex items-start justify-between gap-2 font-bold text-gbd-navy hover:text-gbd-blue">
           <span>{a.title}</span>
@@ -75,7 +76,7 @@ export function AnnouncementItem({ a, defaultOpen = false }: { a: Announcement; 
       {open && (
         <>
           <AttachmentList files={files} />
-          <SafeLink href={a.link_url}>Read more</SafeLink>
+          <SafeLink href={a.link_url}>Devamını oku</SafeLink>
         </>
       )}
     </li>
@@ -114,11 +115,11 @@ export function Announcements({ limit = 5 }: { limit?: number }) {
   }, [limit]);
 
   return (
-    <Card title="GBD announcements" action={<a href="/portal/announcements" className="text-gbd-blue hover:underline">All</a>}>
+    <Card title="GBD duyuruları" action={<a href="/portal/announcements" className="text-gbd-blue hover:underline">Tümü</a>}>
       {!items ? (
-        <Muted>Loading...</Muted>
+        <Muted>Yükleniyor...</Muted>
       ) : items.length === 0 ? (
-        <Muted>No announcements yet.</Muted>
+        <Muted>Henüz duyuru yok.</Muted>
       ) : (
         <ul className="space-y-4">
           {items.map((a) => (
@@ -144,11 +145,11 @@ export function UpcomingEvents({ limit = 5 }: { limit?: number }) {
   }, [limit]);
 
   return (
-    <Card title="Upcoming events">
+    <Card title="Yaklaşan etkinlikler">
       {!items ? (
-        <Muted>Loading...</Muted>
+        <Muted>Yükleniyor...</Muted>
       ) : items.length === 0 ? (
-        <Muted>No upcoming events.</Muted>
+        <Muted>Yaklaşan etkinlik yok.</Muted>
       ) : (
         <ul className="space-y-4">
           {items.map((e) => {
@@ -157,20 +158,20 @@ export function UpcomingEvents({ limit = 5 }: { limit?: number }) {
               <li key={e.id} className="flex gap-4">
                 <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-gbd-navy text-white">
                   <span className="text-lg font-extrabold leading-none">
-                    {d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "Europe/Istanbul" })}
+                    {d.toLocaleDateString("tr-TR", { day: "numeric", timeZone: "Europe/Istanbul" })}
                   </span>
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-gbd-gold">
-                    {d.toLocaleDateString("en-GB", { month: "short", timeZone: "Europe/Istanbul" })}
+                    {d.toLocaleDateString("tr-TR", { month: "short", timeZone: "Europe/Istanbul" })}
                   </span>
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-gbd-navy">{e.title}</h3>
                   <p className="text-xs text-gbd-grey">
-                    {d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}
+                    {d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}
                     {e.location && <> &middot; {e.location}</>}
                   </p>
                   {e.description && <p className="mt-1 text-sm">{e.description}</p>}
-                  <SafeLink href={e.link_url}>Details</SafeLink>
+                  <SafeLink href={e.link_url}>Ayrıntılar</SafeLink>
                 </div>
               </li>
             );

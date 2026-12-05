@@ -23,8 +23,8 @@ export default function LoginPage() {
       setBusy(false);
       setError(
         error.message === "Email not confirmed"
-          ? "Please confirm your e-mail first: open the link we sent you."
-          : "E-mail or password is incorrect.",
+          ? "Önce e-posta adresinizi doğrulayın: size gönderdiğimiz bağlantıyı açın."
+          : "E-posta veya şifre hatalı.",
       );
       return;
     }
@@ -36,9 +36,9 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard title="Members only">
+    <AuthCard title="Üye girişi">
       <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="E-mail">
+        <Field label="E-posta">
           <input
             type="email"
             required
@@ -48,7 +48,7 @@ export default function LoginPage() {
             className={inputClass}
           />
         </Field>
-        <Field label="Password">
+        <Field label="Şifre">
           <input
             type="password"
             required
@@ -60,15 +60,15 @@ export default function LoginPage() {
         </Field>
         {error && <Message kind="error">{error}</Message>}
         <button type="submit" disabled={busy} className={`w-full ${primaryButton}`}>
-          {busy ? "Signing in..." : "Sign in"}
+          {busy ? "Giriş yapılıyor..." : "Giriş yap"}
         </button>
       </form>
       <div className="flex justify-between text-sm">
         <Link href="/forgot-password" className="text-gbd-blue hover:underline">
-          Forgot password?
+          Şifremi unuttum
         </Link>
         <Link href="/register" className="text-gbd-blue hover:underline">
-          Create account
+          Hesap oluştur
         </Link>
       </div>
     </AuthCard>

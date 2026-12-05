@@ -23,20 +23,20 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthCard title="Reset password">
+    <AuthCard title="Şifre sıfırlama">
       {sent ? (
         <Message kind="ok">
-          If an account exists for <strong>{email}</strong>, a reset link is on its way.
+          <strong>{email}</strong> adresine ait bir hesap varsa sıfırlama bağlantısı gönderildi.
         </Message>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4">
-          <Field label="E-mail">
+          <Field label="E-posta">
             <input type="email" required autoComplete="email" value={email}
               onChange={(e) => setEmail(e.target.value)} className={inputClass} />
           </Field>
           {error && <Message kind="error">{error}</Message>}
           <button type="submit" disabled={busy} className={`w-full ${primaryButton}`}>
-            {busy ? "Sending..." : "Send reset link"}
+            {busy ? "Gönderiliyor..." : "Sıfırlama bağlantısı gönder"}
           </button>
         </form>
       )}

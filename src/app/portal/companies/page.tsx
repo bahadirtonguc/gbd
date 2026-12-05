@@ -1,5 +1,6 @@
 "use client";
 
+import { trError } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -7,7 +8,7 @@ import { Gate } from "@/lib/access";
 import { inputClass } from "@/components/form";
 import type { ActivityArea } from "@/lib/types";
 import { useSignedUrls } from "@/lib/storage";
-import { COMPANY_TYPES, CompanyLogo, LOGO_BUCKET, type CompanyRow } from "@/lib/companies";
+import { COMPANY_TYPES, typeLabel, CompanyLogo, LOGO_BUCKET, type CompanyRow } from "@/lib/companies";
 
 export default function CompaniesPage() {
   return <Gate need="member">{() => <Companies />}</Gate>;
@@ -52,29 +53,31 @@ function Companies() {
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Companies</h1>
+          <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Şirketler</h1>
           <p className="text-sm text-gbd-grey">
-            Companies GBD members work for. Is yours missing? Add it on{" "}
+            GBD üyelerinin çalıştığı şirketler. Şirketiniz listede yok mu?{" "}
             <Link href="/portal/profile" className="font-semibold text-gbd-blue underline">
-              My profile
-            </Link>
-            .
+              Profilim
+            </Link>{" "}
+            sayfasından ekleyin.
           </p>
         </div>
-        {rows && <p className="text-sm text-gbd-grey">{rows.length} companies</p>}
+        {rows && <p className="text-sm text-gbd-grey">{rows.length} şirket</p>}
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" className={inputClass} />
-        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className={inputClass} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="İsimle ara" className={inputClass} />
+        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Şehir" className={inputClass} />
         <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
-          <option value="">All company types</option>
+          <option value="">Tüm şirket türleri</option>
           {COMPANY_TYPES.map((t) => (
-            <option key={t}>{t}</option>
+            <option key={t} value={t}>
+              {typeLabel(t)}
+            </option>
           ))}
         </select>
         <select value={area} onChange={(e) => setArea(e.target.value)} className={inputClass}>
-          <option value="">All activity areas</option>
+          <option value="">Tüm faaliyet alanları</option>
           {areas.map((a) => (
             <option key={a.id} value={a.slug}>
               {a.name}
@@ -83,9 +86,9 @@ function Companies() {
         </select>
       </div>
 
-      {error && <p className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {!rows && !error && <p className="mt-6 text-gbd-grey">Loading...</p>}
-      {rows && rows.length === 0 && <p className="mt-6 text-gbd-grey">No company matches.</p>}
+      {error && <p className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{trError(error)}</p>}
+      {!rows && !error && <p className="mt-6 text-gbd-grey">Yükleniyor...</p>}
+      {rows && rows.length === 0 && <p className="mt-6 text-gbd-grey">Eşleşen şirket yok.</p>}
 
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rows?.map((c) => (
@@ -98,10 +101,10 @@ function Companies() {
               <div className="min-w-0">
                 <p className="font-bold text-gbd-navy">{c.name}</p>
                 <p className="text-sm text-gbd-grey">
-                  {[c.city, c.members ? `${c.members} member${c.members === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ")}
+                  {[c.city, c.members ? `${c.members} üye` : null].filter(Boolean).join(" · ")}
                 </p>
                 {(c.types.length > 0 || c.areas.length > 0) && (
-                  <p className="mt-1 line-clamp-2 text-xs text-gbd-grey">{[...c.types, ...c.areas].join(", ")}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-gbd-grey">{[...c.types.map(typeLabel), ...c.areas].join(", ")}</p>
                 )}
               </div>
             </Link>

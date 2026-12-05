@@ -18,11 +18,11 @@ export type Due = {
 
 export const DUE_COLUMNS = "id, member_id, kind, year, description, amount, currency, due_date, paid_amount, paid_at, payment_ref";
 
-export const KIND_LABEL: Record<Due["kind"], string> = { annual: "Annual dues", entrance: "Entrance fee", other: "Other" };
+export const KIND_LABEL: Record<Due["kind"], string> = { annual: "Yıllık aidat", entrance: "Giriş ücreti", other: "Diğer" };
 
 export function fmtMoney(n: number, currency = "TRY") {
   try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
+    return new Intl.NumberFormat("tr-TR", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
   } catch {
     return `${n.toFixed(2)} ${currency}`;
   }
@@ -42,10 +42,10 @@ export function dueState(d: Due, today: string): DueState {
 }
 
 const STATE_STYLE: Record<DueState, [string, string]> = {
-  paid: ["Paid", "bg-emerald-100 text-emerald-800"],
-  partly: ["Partly paid", "bg-amber-100 text-amber-800"],
-  overdue: ["Overdue", "bg-red-100 text-red-700"],
-  open: ["Unpaid", "bg-gbd-mist text-gbd-navy"],
+  paid: ["Ödendi", "bg-emerald-100 text-emerald-800"],
+  partly: ["Kısmen ödendi", "bg-amber-100 text-amber-800"],
+  overdue: ["Gecikmiş", "bg-red-100 text-red-700"],
+  open: ["Ödenmedi", "bg-gbd-mist text-gbd-navy"],
 };
 
 export function DueBadge({ state }: { state: DueState }) {
@@ -54,11 +54,11 @@ export function DueBadge({ state }: { state: DueState }) {
 }
 
 export const MEMBERSHIP_STATUS_STYLE: Record<string, [string, string]> = {
-  active: ["Active", "bg-emerald-100 text-emerald-800"],
-  pending: ["Pending", "bg-amber-100 text-amber-800"],
-  suspended: ["Suspended", "bg-red-100 text-red-700"],
-  ended: ["Ended", "bg-gray-200 text-gray-700"],
-  none: ["No membership", "bg-gray-100 text-gray-600"],
+  active: ["Aktif", "bg-emerald-100 text-emerald-800"],
+  pending: ["Beklemede", "bg-amber-100 text-amber-800"],
+  suspended: ["Askıda", "bg-red-100 text-red-700"],
+  ended: ["Sona erdi", "bg-gray-200 text-gray-700"],
+  none: ["Üyelik yok", "bg-gray-100 text-gray-600"],
 };
 
 export function StatusBadge({ status }: { status: string }) {

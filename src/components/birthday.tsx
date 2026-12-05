@@ -27,15 +27,14 @@ export function BirthdayGreeting({ rows }: { rows: Row[] }) {
       <div className="pointer-events-none absolute -right-4 -top-6 select-none text-8xl opacity-20" aria-hidden>
         &#127881;
       </div>
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-gbd-gold">Happy birthday</p>
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-gbd-gold">Doğum gününüz kutlu olsun</p>
       <p className="mt-1 text-2xl font-extrabold">
-        Iyi ki dogdunuz, {me.first_name}! &#127874;
+        İyi ki doğdunuz, <span lang="en">{me.first_name}</span>! &#127874;
       </p>
       <p className="mt-1 text-white/85">
-        The Turkish Shipbrokers Association wishes you a very happy birthday, good health and fair winds for the year
-        ahead.
+        Gemi Brokerleri Derneği olarak doğum gününüzü kutlar, sağlıklı, mutlu ve rüzgârı bol bir yıl dileriz.
       </p>
-      <p className="mt-2 text-sm text-gbd-gold">GBD Board of Directors</p>
+      <p className="mt-2 text-sm text-gbd-gold">GBD Yönetim Kurulu</p>
     </div>
   );
 }
@@ -46,7 +45,7 @@ export function BirthdaysCard({ rows }: { rows: Row[] }) {
   const photos = useSignedUrls(PHOTO_BUCKET, others.map((r) => r.photo_path));
   if (others.length === 0) return null;
   return (
-    <Card title="Birthdays today">
+    <Card title="Bugün doğanlar">
       <ul className="space-y-3">
         {others.map((r) => (
           <li key={r.member_id} className="flex items-center gap-3">

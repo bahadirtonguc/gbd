@@ -6,16 +6,16 @@ import { Card } from "./card";
 // Live AIS positions from VesselFinder's free embeddable map. The map runs in
 // a cross-origin frame, so it cannot see the portal's session or data.
 export const AIS_AREAS: { id: string; label: string; lat: number; lon: number; zoom: number }[] = [
-  { id: "turkey", label: "Turkish waters", lat: 39.0, lon: 32.0, zoom: 5 },
-  { id: "bosphorus", label: "Istanbul Strait", lat: 41.08, lon: 29.05, zoom: 11 },
-  { id: "marmara", label: "Sea of Marmara", lat: 40.7, lon: 28.2, zoom: 8 },
-  { id: "dardanelles", label: "Canakkale Strait", lat: 40.2, lon: 26.4, zoom: 10 },
-  { id: "izmit", label: "Izmit Bay", lat: 40.74, lon: 29.6, zoom: 11 },
-  { id: "aegean", label: "Aliaga / Izmir", lat: 38.6, lon: 26.9, zoom: 9 },
+  { id: "turkey", label: "Türk suları", lat: 39.0, lon: 32.0, zoom: 5 },
+  { id: "bosphorus", label: "İstanbul Boğazı", lat: 41.08, lon: 29.05, zoom: 11 },
+  { id: "marmara", label: "Marmara Denizi", lat: 40.7, lon: 28.2, zoom: 8 },
+  { id: "dardanelles", label: "Çanakkale Boğazı", lat: 40.2, lon: 26.4, zoom: 10 },
+  { id: "izmit", label: "İzmit Körfezi", lat: 40.74, lon: 29.6, zoom: 11 },
+  { id: "aegean", label: "Aliağa / İzmir", lat: 38.6, lon: 26.9, zoom: 9 },
   { id: "mersin", label: "Mersin", lat: 36.75, lon: 34.65, zoom: 10 },
-  { id: "iskenderun", label: "Iskenderun Bay", lat: 36.7, lon: 36.0, zoom: 9 },
-  { id: "blacksea", label: "Black Sea", lat: 43.0, lon: 34.0, zoom: 6 },
-  { id: "eastmed", label: "Eastern Med", lat: 34.5, lon: 30.0, zoom: 6 },
+  { id: "iskenderun", label: "İskenderun Körfezi", lat: 36.7, lon: 36.0, zoom: 9 },
+  { id: "blacksea", label: "Karadeniz", lat: 43.0, lon: 34.0, zoom: 6 },
+  { id: "eastmed", label: "Doğu Akdeniz", lat: 34.5, lon: 30.0, zoom: 6 },
 ];
 
 type Area = (typeof AIS_AREAS)[number];
@@ -58,7 +58,7 @@ export function AisMap({ height = 460, compact = false }: { height?: number; com
 
   return (
     <Card
-      title="Live AIS"
+      title="Canlı AIS"
       action={
         <span className="flex gap-3">
           <a href={marineTraffic} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">
@@ -66,7 +66,7 @@ export function AisMap({ height = 460, compact = false }: { height?: number; com
           </a>
           {compact && (
             <a href="/portal/ais" className="text-gbd-blue hover:underline">
-              Full screen
+              Tam ekran
             </a>
           )}
         </span>
@@ -98,7 +98,7 @@ export function AisMap({ height = 460, compact = false }: { height?: number; com
       </div>
       <iframe
         key={`${provider}-${area.id}`}
-        title={`AIS map: ${area.label}`}
+        title={`AIS haritası: ${area.label}`}
         src={provider === "vesselfinder" ? vesselFinderUrl(area, height) : marineTrafficUrl(area)}
         className="w-full rounded-lg border border-gbd-line"
         style={{ height }}
@@ -106,8 +106,8 @@ export function AisMap({ height = 460, compact = false }: { height?: number; com
         referrerPolicy="strict-origin-when-cross-origin"
       />
       <p className="mt-2 text-xs text-gbd-grey">
-        Map and vessel data by {provider === "vesselfinder" ? "VesselFinder" : "MarineTraffic"}. If the map stays empty, switch provider
-        or open it on MarineTraffic.
+        Harita ve gemi verileri: {provider === "vesselfinder" ? "VesselFinder" : "MarineTraffic"}. Harita boş kalırsa sağlayıcıyı
+        değiştirin veya MarineTraffic’te açın.
       </p>
     </Card>
   );

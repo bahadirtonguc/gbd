@@ -17,18 +17,18 @@ export function PublicCard() {
       .then(({ data }) => setCard((data as CardData & { photo_path?: string }) ?? null));
   }, [token]);
 
-  if (card === undefined) return <p className="text-center text-gbd-grey">Loading...</p>;
+  if (card === undefined) return <p className="text-center text-gbd-grey">Yükleniyor...</p>;
   if (card === null)
     return (
       <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6 text-center">
-        This card is not available. The member may have turned it off or created a new link.
+        Bu kartvizit kullanılamıyor. Üye kartı kapatmış veya yeni bir bağlantı oluşturmuş olabilir.
       </p>
     );
   return (
     <div className="space-y-4">
       <MemberCardView d={card} photo={photo} />
       <p className="text-center text-xs text-gbd-grey">
-        Digital card of a member of GBD, the Turkish Shipbrokers Association. Details are kept up to date by the member.
+        Gemi Brokerleri Derneği (GBD) üyesinin dijital kartviziti. Bilgiler üye tarafından güncel tutulur.
       </p>
     </div>
   );

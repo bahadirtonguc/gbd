@@ -79,14 +79,14 @@ function AdminCompanies() {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Companies</h1>
+      <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Şirketler</h1>
       {msg && <Message kind={msg.kind}>{msg.text}</Message>}
 
-      <Card title={`Waiting for approval${pending?.length ? ` (${pending.length})` : ""}`}>
+      <Card title={`Onay bekleyenler${pending?.length ? ` (${pending.length})` : ""}`}>
         {!pending ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : pending.length === 0 ? (
-          <Muted>No open requests.</Muted>
+          <Muted>Bekleyen talep yok.</Muted>
         ) : (
           <ul className="divide-y divide-gbd-line/70">
             {pending.map((r) => (
@@ -99,35 +99,35 @@ function AdminCompanies() {
                     <span className="text-gbd-grey">{r.member?.email}</span>
                   </p>
                   <p>
-                    {r.title ? `${r.title} at ` : "Works at "}
+                    {r.title ? `${r.title}, ` : "Çalıştığı şirket: "}
                     <span className="font-semibold">{r.company?.name}</span>
                     {r.company?.city && <span className="text-gbd-grey"> &middot; {r.company.city}</span>}
                     {r.company?.status === "pending" && (
                       <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                        New company{r.company.website ? ` · ${r.company.website}` : ""}
+                        Yeni şirket{r.company.website ? ` · ${r.company.website}` : ""}
                       </span>
                     )}
-                    {r.wants_primary && <span className="ml-2 text-xs text-gbd-grey">(main company)</span>}
+                    {r.wants_primary && <span className="ml-2 text-xs text-gbd-grey">(ana şirket)</span>}
                   </p>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     className={primaryButton}
-                    onClick={() => run(supabase.rpc("admin_review_affiliation", { p_id: r.id, p_approve: true }), "Approved.")}
+                    onClick={() => run(supabase.rpc("admin_review_affiliation", { p_id: r.id, p_approve: true }), "Onaylandı.")}
                   >
-                    Approve
+                    Onayla
                   </button>
                   <button
                     type="button"
                     className={secondaryButton}
                     onClick={() => {
-                      const note = prompt("Reason (shown to the member, optional)");
+                      const note = prompt("Gerekçe (üyeye gösterilir, isteğe bağlı)");
                       if (note === null) return;
-                      run(supabase.rpc("admin_review_affiliation", { p_id: r.id, p_approve: false, p_note: note || null }), "Rejected.");
+                      run(supabase.rpc("admin_review_affiliation", { p_id: r.id, p_approve: false, p_note: note || null }), "Reddedildi.");
                     }}
                   >
-                    Reject
+                    Reddet
                   </button>
                 </div>
               </li>
@@ -135,41 +135,41 @@ function AdminCompanies() {
           </ul>
         )}
         <p className="mt-2 text-xs text-gbd-grey">
-          Approving a link to a new company also approves the company. Check for duplicates first; you can merge companies below.
+          Yeni bir şirkete bağlantıyı onaylamak şirketi de onaylar. Önce mükerrer kayıt olup olmadığına bakın; aşağıdan şirketleri birleştirebilirsiniz.
         </p>
       </Card>
 
-      <Card title="Add a company">
+      <Card title="Şirket ekle">
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (!newName.trim()) return;
-            run(supabase.from("companies").insert({ name: newName.trim(), city: newCity.trim() || null }), `${newName.trim()} added.`).then(() => {
+            run(supabase.from("companies").insert({ name: newName.trim(), city: newCity.trim() || null }), `${newName.trim()} eklendi.`).then(() => {
               setNewName("");
               setNewCity("");
             });
           }}
         >
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Company name" className={`${inputClass} mt-0 max-w-xs`} />
-          <input value={newCity} onChange={(e) => setNewCity(e.target.value)} placeholder="City" className={`${inputClass} mt-0 max-w-[12rem]`} />
-          <button className={primaryButton}>Add</button>
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Şirket adı" className={`${inputClass} mt-0 max-w-xs`} />
+          <input value={newCity} onChange={(e) => setNewCity(e.target.value)} placeholder="Şehir" className={`${inputClass} mt-0 max-w-[12rem]`} />
+          <button className={primaryButton}>Ekle</button>
         </form>
       </Card>
 
-      <Card title={`All companies${rows ? ` (${rows.length})` : ""}`}>
-        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter by name" className={`${inputClass} mb-3 max-w-xs`} />
+      <Card title={`Tüm şirketler${rows ? ` (${rows.length})` : ""}`}>
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="İsme göre süz" className={`${inputClass} mb-3 max-w-xs`} />
         {!rows ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
-                  <th className="pb-2">Company</th>
-                  <th className="pb-2">City</th>
-                  <th className="pb-2 text-right">Links</th>
-                  <th className="pb-2 pl-4">Page managers</th>
+                  <th className="pb-2">Şirket</th>
+                  <th className="pb-2">Şehir</th>
+                  <th className="pb-2 text-right">Bağlantı</th>
+                  <th className="pb-2 pl-4">Sayfa yöneticileri</th>
                   <th />
                 </tr>
               </thead>
@@ -233,7 +233,7 @@ function CompanyRowView({
             {r.name}
           </Link>
           {r.status === "pending" && (
-            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">pending</span>
+            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">onay bekliyor</span>
           )}
         </td>
         <td className="py-2 text-gbd-grey">{r.city}</td>
@@ -243,7 +243,7 @@ function CompanyRowView({
         </td>
         <td className="py-2 text-right">
           <button type="button" onClick={toggle} className="text-xs font-semibold text-gbd-blue hover:underline">
-            {open ? "Close" : "Manage"}
+            {open ? "Kapat" : "Yönet"}
           </button>
         </td>
       </tr>
@@ -252,7 +252,7 @@ function CompanyRowView({
           <td colSpan={5} className="bg-gbd-mist/40 p-4">
             <div className="grid gap-6 md:grid-cols-3">
               <div>
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Page managers</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Sayfa yöneticileri</p>
                 <ul className="space-y-1">
                   {r.company_managers.map((m) => (
                     <li key={m.member_id} className="flex items-center justify-between gap-2">
@@ -265,16 +265,16 @@ function CompanyRowView({
                         onClick={() =>
                           run(
                             supabase.from("company_managers").delete().eq("company_id", r.id).eq("member_id", m.member_id),
-                            "Manager removed.",
+                            "Yönetici kaldırıldı.",
                           )
                         }
                       >
-                        remove
+                        kaldır
                       </button>
                     </li>
                   ))}
                 </ul>
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a member as manager" className={inputClass} />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Yönetici olarak üye ekle" className={inputClass} />
                 {q.trim().length >= 2 && (
                   <ul className="mt-1 rounded-md border border-gbd-line bg-white">
                     {hits.map((h) => (
@@ -284,21 +284,21 @@ function CompanyRowView({
                           className="block w-full px-2 py-1 text-left hover:bg-gbd-mist"
                           onClick={() => {
                             setQ("");
-                            run(supabase.from("company_managers").insert({ company_id: r.id, member_id: h.id }), `${h.first_name} ${h.last_name} can now edit ${r.name}.`);
+                            run(supabase.from("company_managers").insert({ company_id: r.id, member_id: h.id }), `${h.first_name} ${h.last_name} artık ${r.name} sayfasını düzenleyebilir.`);
                           }}
                         >
                           {h.first_name} {h.last_name} <span className="text-xs text-gbd-grey">{h.email}</span>
                         </button>
                       </li>
                     ))}
-                    {hits.length === 0 && <li className="px-2 py-1 text-gbd-grey">No match</li>}
+                    {hits.length === 0 && <li className="px-2 py-1 text-gbd-grey">Sonuç yok</li>}
                   </ul>
                 )}
               </div>
               <div>
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Merge duplicate</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Mükerrer kaydı birleştir</p>
                 <select value={into} onChange={(e) => setInto(e.target.value)} className={inputClass}>
-                  <option value="">Move everything into...</option>
+                  <option value="">Her şeyi şuraya taşı...</option>
                   {all
                     .filter((x) => x.id !== r.id)
                     .map((x) => (
@@ -314,28 +314,28 @@ function CompanyRowView({
                   className={`${secondaryButton} mt-2`}
                   onClick={() => {
                     const target = all.find((x) => x.id === into);
-                    if (target && confirm(`Move all people of ${r.name} into ${target.name} and delete ${r.name}?`))
-                      run(supabase.rpc("admin_merge_companies", { p_from: r.id, p_into: into }), `${r.name} merged into ${target.name}.`);
+                    if (target && confirm(`${r.name} kaydındaki tüm kişiler ${target.name} kaydına taşınsın ve ${r.name} silinsin mi?`))
+                      run(supabase.rpc("admin_merge_companies", { p_from: r.id, p_into: into }), `${r.name}, ${target.name} ile birleştirildi.`);
                   }}
                 >
-                  Merge
+                  Birleştir
                 </button>
               </div>
               <div>
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Other</p>
-                <p className="text-xs text-gbd-grey">Edit details, logo and activity areas on the company page.</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-gbd-grey">Diğer</p>
+                <p className="text-xs text-gbd-grey">Bilgileri, logoyu ve faaliyet alanlarını şirket sayfasında düzenleyin.</p>
                 <Link href={`/portal/companies/${r.id}`} className={`${secondaryButton} mt-2 inline-block`}>
-                  Open company page
+                  Şirket sayfasını aç
                 </Link>
                 <button
                   type="button"
                   className="mt-3 block text-xs text-red-700 hover:underline"
                   onClick={() =>
-                    confirm(`Delete ${r.name}? Its member links are removed too.`) &&
-                    run(supabase.from("companies").delete().eq("id", r.id), `${r.name} deleted.`)
+                    confirm(`${r.name} silinsin mi? Üye bağlantıları da kaldırılır.`) &&
+                    run(supabase.from("companies").delete().eq("id", r.id), `${r.name} silindi.`)
                   }
                 >
-                  Delete company
+                  Şirketi sil
                 </button>
               </div>
             </div>

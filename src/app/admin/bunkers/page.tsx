@@ -46,18 +46,18 @@ function Editor() {
         const [port, grade] = k.split("|");
         return { port, grade, as_of: date, price: Number(v.replace(/[\s,]/g, "")) };
       });
-    if (entries.length === 0) return setMsg({ kind: "error", text: "Enter at least one price." });
+    if (entries.length === 0) return setMsg({ kind: "error", text: "En az bir fiyat girin." });
     if (entries.some((r) => !Number.isFinite(r.price) || r.price <= 0 || r.price >= 10000))
-      return setMsg({ kind: "error", text: "Prices must be numbers in USD per tonne." });
+      return setMsg({ kind: "error", text: "Fiyatlar USD/ton cinsinden sayı olmalı." });
     const { error } = await createClient().from("bunker_prices").upsert(entries, { onConflict: "port,grade,as_of" });
     if (error) return setMsg({ kind: "error", text: error.message });
     setValues({});
-    setMsg({ kind: "ok", text: `Saved ${entries.length} price(s) for ${date}.` });
+    setMsg({ kind: "ok", text: `${date} için ${entries.length} fiyat kaydedildi.` });
     refresh();
   }
 
   async function remove(r: BunkerRow) {
-    if (!confirm(`Delete ${r.port} ${r.grade} for ${r.as_of}?`)) return;
+    if (!confirm(`${r.as_of} tarihli ${r.port} ${r.grade} silinsin mi?`)) return;
     await createClient().from("bunker_prices").delete().eq("id", r.id);
     refresh();
   }
@@ -66,17 +66,17 @@ function Editor() {
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
-      <Card title="Enter bunker prices (USD per tonne)">
+      <Card title="Bunker fiyatı girin (USD/ton)">
         <form onSubmit={save} className="space-y-4">
           <div className="flex flex-wrap items-end gap-4">
             <label className="block">
-              <span className="text-sm font-medium text-gbd-grey">Date</span>
+              <span className="text-sm font-medium text-gbd-grey">Tarih</span>
               <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-gbd-grey">Add another port</span>
+              <span className="text-sm font-medium text-gbd-grey">Başka liman ekle</span>
               <span className="flex gap-2">
-                <input value={extraPort} onChange={(e) => setExtraPort(e.target.value)} placeholder="e.g. Novorossiysk" className={inputClass} />
+                <input value={extraPort} onChange={(e) => setExtraPort(e.target.value)} placeholder="ör. Novorossiysk" className={inputClass} />
                 <button
                   type="button"
                   onClick={() => {
@@ -86,7 +86,7 @@ function Editor() {
                   }}
                   className="rounded-md border border-gbd-navy px-3 text-sm font-semibold text-gbd-navy"
                 >
-                  Add
+                  Ekle
                 </button>
               </span>
             </label>
@@ -95,7 +95,7 @@ function Editor() {
             <table className="text-sm">
               <thead className="text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
-                  <th className="pb-2 pr-4 text-left">Port</th>
+                  <th className="pb-2 pr-4 text-left">Liman</th>
                   {BUNKER_GRADES.map((g) => (
                     <th key={g} className="pb-2 pr-3 text-left">{g}</th>
                   ))}
@@ -127,7 +127,7 @@ function Editor() {
           </div>
           {msg && <Message kind={msg.kind}>{msg.text}</Message>}
           <button type="submit" className={primaryButton}>
-            Save
+            Kaydet
           </button>
           <p className="text-xs text-gbd-grey">
             Grey numbers are the last saved prices. Fill only the cells you have; saving the same date again overwrites
@@ -136,18 +136,18 @@ function Editor() {
         </form>
       </Card>
 
-      <Card title="Recent entries">
+      <Card title="Son kayıtlar">
         {!rows ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : rows.length === 0 ? (
-          <Muted>No prices yet.</Muted>
+          <Muted>Henüz fiyat yok.</Muted>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
-                  <th className="pb-2 pr-3 text-left">Date</th>
-                  <th className="pb-2 pr-3 text-left">Port</th>
+                  <th className="pb-2 pr-3 text-left">Tarih</th>
+                  <th className="pb-2 pr-3 text-left">Liman</th>
                   {BUNKER_GRADES.map((g) => (
                     <th key={g} className="pb-2 pr-3 text-right">{g}</th>
                   ))}
@@ -166,8 +166,8 @@ function Editor() {
                           return (
                             <td key={g} className="py-1.5 pr-3 text-right tabular-nums">
                               {r ? (
-                                <button title="Delete this price" onClick={() => remove(r)} className="hover:text-red-600 hover:line-through">
-                                  {Number(r.price).toLocaleString("en-GB")}
+                                <button title="Bu fiyatı sil" onClick={() => remove(r)} className="hover:text-red-600 hover:line-through">
+                                  {Number(r.price).toLocaleString("tr-TR")}
                                 </button>
                               ) : (
                                 <span className="text-gbd-line">-</span>

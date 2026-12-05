@@ -1,5 +1,6 @@
 "use client";
 
+import { trError } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readSheet } from "read-excel-file/browser";
@@ -75,7 +76,7 @@ export default function ImportPage() {
 
   async function run(dryRun: boolean) {
     if (!sheet) return;
-    if (!dryRun && !confirm(`Import ${sheet.rows.length} rows into the member database?`)) return;
+    if (!dryRun && !confirm(`${sheet.rows.length} satır üye veritabanına aktarılsın mı?`)) return;
     setBusy(true);
     setRpcError(null);
     const { data, error } = await createClient().rpc("admin_import_members", {
@@ -88,16 +89,16 @@ export default function ImportPage() {
     setResult(data as ImportResult);
   }
 
-  if (access === "checking") return <Shell><p>Checking access...</p></Shell>;
+  if (access === "checking") return <Shell><p>Yetki kontrol ediliyor...</p></Shell>;
   if (access === "signed-out")
     return (
       <Shell>
         <p>
-          Please <Link href="/login" className="underline">sign in</Link> first.
+          Önce <Link href="/login" className="underline">giriş yapın</Link>.
         </p>
       </Shell>
     );
-  if (access === "not-admin") return <Shell><p>This page is for association admins only.</p></Shell>;
+  if (access === "not-admin") return <Shell><p>Bu sayfa yalnızca dernek yöneticileri içindir.</p></Shell>;
 
   const canImport = sheet && sheet.missing.length === 0 && sheet.rows.length > 0;
   const lastWasDryRun = result?.dry_run === true;
@@ -105,9 +106,9 @@ export default function ImportPage() {
   return (
     <Shell>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-gbd-grey">
-        <li>Choose the member list (.xlsx). Columns: Ad, Soyad, Sirket, Unvan, Sehir, Telefon, E-posta, Uye no.</li>
-        <li>Run the check. Nothing is saved; you get a report of what would happen.</li>
-        <li>If the report looks right, import. Running the same file again is safe: Uye no is the key.</li>
+        <li>Üye listesini (.xlsx) seçin. Sütunlar: Ad, Soyad, Sirket, Unvan, Sehir, Telefon, E-posta, Uye no. Türkçe karakterler otomatik olarak İngilizce harflere çevrilir.</li>
+        <li>Kontrolü çalıştırın. Hiçbir şey kaydedilmez; ne olacağını gösteren bir rapor alırsınız.</li>
+        <li>Rapor doğruysa aktarın. Aynı dosyayı tekrar çalıştırmak güvenlidir: anahtar Uye no sütunudur.</li>
       </ol>
 
       <input
@@ -117,23 +118,23 @@ export default function ImportPage() {
         className="block text-sm"
       />
 
-      {readError && <p className="text-red-600">Could not read the file: {readError}</p>}
+      {readError && <p className="text-red-600">Dosya okunamadı: {readError}</p>}
 
       {sheet && (
         <section className="space-y-2 text-sm">
           <p>
-            <strong>{sheet.rows.length}</strong> rows found.
+            <strong>{sheet.rows.length}</strong> satır bulundu.
           </p>
           {sheet.missing.length > 0 && (
-            <p className="text-red-600">Missing required columns: {sheet.missing.join(", ")}</p>
+            <p className="text-red-600">Eksik zorunlu sütunlar: {sheet.missing.join(", ")}</p>
           )}
           {sheet.ignoredHeaders.length > 0 && (
-            <p className="text-gbd-grey">Ignored columns: {sheet.ignoredHeaders.join(", ")}</p>
+            <p className="text-gbd-grey">Yok sayılan sütunlar: {sheet.ignoredHeaders.join(", ")}</p>
           )}
           {sheet.phoneWarnings > 0 && (
             <p className="text-amber-700">
-              {sheet.phoneWarnings} phone numbers look like 5xxxxxxxxx: Excel may have dropped the leading 0.
-              Format the Telefon column as Text in Excel and save again if that matters.
+              {sheet.phoneWarnings} telefon numarası 5xxxxxxxxx biçiminde: Excel baştaki 0’ı silmiş olabilir.
+              Önemliyse Excel’de Telefon sütununu Metin olarak biçimlendirip tekrar kaydedin.
             </p>
           )}
           <div className="flex gap-3">
@@ -142,21 +143,21 @@ export default function ImportPage() {
               disabled={!canImport || busy}
               className="rounded-md border border-gbd-navy px-4 py-2 font-semibold uppercase tracking-wide text-gbd-navy hover:bg-gbd-mist disabled:opacity-50"
             >
-              {busy ? "Working..." : "1. Check (dry run)"}
+              {busy ? "Çalışıyor..." : "1. Kontrol et (deneme)"}
             </button>
             <button
               onClick={() => run(false)}
               disabled={!canImport || busy || !lastWasDryRun}
-              title={lastWasDryRun ? "" : "Run the check first"}
+              title={lastWasDryRun ? "" : "Önce kontrolü çalıştırın"}
               className="rounded bg-gbd-navy px-4 py-2 font-semibold uppercase tracking-wide text-white hover:bg-gbd-navy-dark disabled:opacity-50"
             >
-              2. Import
+              2. Aktar
             </button>
           </div>
         </section>
       )}
 
-      {rpcError && <p className="text-red-600">{rpcError}</p>}
+      {rpcError && <p className="text-red-600">{trError(rpcError)}</p>}
 
       {result && <Report result={result} />}
     </Shell>
@@ -166,7 +167,7 @@ export default function ImportPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-10">
-      <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Member import</h1>
+      <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Üye aktarımı</h1>
       {children}
     </main>
   );
@@ -180,27 +181,27 @@ function Report({ result }: { result: ImportResult }) {
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-bold uppercase tracking-wide text-gbd-navy">
-        {result.dry_run ? "Check result (nothing saved)" : "Import finished"}
+        {result.dry_run ? "Kontrol sonucu (hiçbir şey kaydedilmedi)" : "Aktarım tamamlandı"}
       </h2>
       <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-6">
-        <Stat label="Rows" value={s.total} />
-        <Stat label={result.dry_run ? "Would create" : "Created"} value={s.created} />
-        <Stat label={result.dry_run ? "Would update" : "Updated"} value={s.updated} />
-        <Stat label="Unchanged" value={s.unchanged} />
-        <Stat label="New companies" value={s.companies_created} />
-        <Stat label="Errors" value={s.errors} danger={s.errors > 0} />
+        <Stat label="Satır" value={s.total} />
+        <Stat label={result.dry_run ? "Eklenecek" : "Eklenen"} value={s.created} />
+        <Stat label={result.dry_run ? "Güncellenecek" : "Güncellenen"} value={s.updated} />
+        <Stat label="Değişmeyen" value={s.unchanged} />
+        <Stat label="Yeni şirket" value={s.companies_created} />
+        <Stat label="Hata" value={s.errors} danger={s.errors > 0} />
       </div>
       {interesting.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-gbd-line">
               <tr>
-                <th className="py-2 pr-3">Row</th>
+                <th className="py-2 pr-3">Satır</th>
                 <th className="py-2 pr-3">Uye no</th>
-                <th className="py-2 pr-3">Name</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3">Company</th>
-                <th className="py-2">Notes</th>
+                <th className="py-2 pr-3">Ad soyad</th>
+                <th className="py-2 pr-3">Durum</th>
+                <th className="py-2 pr-3">Şirket</th>
+                <th className="py-2">Notlar</th>
               </tr>
             </thead>
             <tbody>
@@ -212,7 +213,7 @@ function Report({ result }: { result: ImportResult }) {
                   <td className={`py-2 pr-3 ${r.status === "error" ? "text-red-600" : ""}`}>{r.status}</td>
                   <td className="py-2 pr-3">
                     {r.company}
-                    {r.company_status === "created" && <span className="text-amber-700"> (new)</span>}
+                    {r.company_status === "created" && <span className="text-amber-700"> (yeni)</span>}
                   </td>
                   <td className="py-2">{[r.message, ...(r.notes ?? [])].filter(Boolean).join(" / ")}</td>
                 </tr>

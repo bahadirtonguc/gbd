@@ -1,5 +1,6 @@
 "use client";
 
+import { trError } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import type { DistanceResult, PortHit } from "@/lib/feeds/distance";
 import { inputClass, primaryButton } from "@/components/form";
@@ -8,19 +9,19 @@ import { fmtNumber } from "./format";
 import { RouteMap } from "./route-map";
 
 const AVOID = [
-  { id: "suez", label: "Suez" },
-  { id: "babelmandeb", label: "Red Sea" },
+  { id: "suez", label: "Süveyş" },
+  { id: "babelmandeb", label: "Kızıldeniz" },
   { id: "panama", label: "Panama" },
-  { id: "ormuz", label: "Hormuz" },
+  { id: "ormuz", label: "Hürmüz" },
   { id: "malacca", label: "Malacca" },
   { id: "kiel", label: "Kiel" },
 ];
 
 const PASSAGE_NAMES: Record<string, string> = {
-  suez: "Suez Canal", panama: "Panama Canal", gibraltar: "Gibraltar", babelmandeb: "Bab-el-Mandeb",
-  babalmandab: "Bab-el-Mandeb", bosporus: "Istanbul Strait", ormuz: "Hormuz", malacca: "Malacca",
-  sunda: "Sunda", dover: "Dover Strait", kiel: "Kiel Canal", corinth: "Corinth Canal", bering: "Bering",
-  magellan: "Magellan", cape_horn: "Cape Horn",
+  suez: "Süveyş Kanalı", panama: "Panama Kanalı", gibraltar: "Cebelitarık", babelmandeb: "Bab-el-Mandeb",
+  babalmandab: "Bab-el-Mandeb", bosporus: "İstanbul Boğazı", ormuz: "Hürmüz", malacca: "Malakka",
+  sunda: "Sunda", dover: "Dover Boğazı", kiel: "Kiel Kanalı", corinth: "Korint Kanalı", bering: "Bering",
+  magellan: "Macellan", cape_horn: "Horn Burnu",
 };
 
 function PortPicker({ label, value, onChange }: { label: string; value: PortHit | null; onChange: (p: PortHit | null) => void }) {
@@ -54,7 +55,7 @@ function PortPicker({ label, value, onChange }: { label: string; value: PortHit 
         }}
         onFocus={() => hits.length && setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        placeholder="Port name or UN/LOCODE"
+        placeholder="Liman adı veya UN/LOCODE"
         className={inputClass}
       />
       {open && hits.length > 0 && (
@@ -93,7 +94,7 @@ export function DistanceTool({ compact = false, initialFrom = null }: { compact?
 
   async function calc(e: React.FormEvent) {
     e.preventDefault();
-    if (!from || !to) return setError("Choose both ports from the list.");
+    if (!from || !to) return setError("İki limanı da listeden seçin.");
     setBusy(true);
     setError(null);
     const p = new URLSearchParams({ from: from.code, to: to.code, speed, avoid: avoid.join(",") });
@@ -102,26 +103,26 @@ export function DistanceTool({ compact = false, initialFrom = null }: { compact?
     setBusy(false);
     if (!res.ok) {
       setResult(null);
-      return setError(data.error ?? "No route found.");
+      return setError(data.error ?? "Rota bulunamadı.");
     }
     setResult(data as DistanceResult);
   }
 
   return (
-    <Card title="Port distances" action={compact ? <a href="/portal/distances" className="text-gbd-blue hover:underline">Open tool</a> : "Approximate sea distances"}>
+    <Card title="Liman mesafeleri" action={compact ? <a href="/portal/distances" className="text-gbd-blue hover:underline">Aracı aç</a> : "Yaklaşık deniz mesafeleri"}>
       <form onSubmit={calc} className="space-y-3">
         <div className={`grid gap-3 ${compact ? "" : "md:grid-cols-2"}`}>
-          <PortPicker label="From" value={from} onChange={setFrom} />
-          <PortPicker label="To" value={to} onChange={setTo} />
+          <PortPicker label="Nereden" value={from} onChange={setFrom} />
+          <PortPicker label="Nereye" value={to} onChange={setTo} />
         </div>
         <div className="flex flex-wrap items-end gap-4">
           <label className="block w-28">
-            <span className="text-sm font-medium text-gbd-grey">Speed (kn)</span>
+            <span className="text-sm font-medium text-gbd-grey">Hız (knot)</span>
             <input type="number" min="1" max="40" step="0.5" value={speed} onChange={(e) => setSpeed(e.target.value)} className={inputClass} />
           </label>
           {!compact && (
             <fieldset className="flex flex-wrap gap-3 pb-2 text-sm">
-              <legend className="mb-1 text-sm font-medium text-gbd-grey">Avoid</legend>
+              <legend className="mb-1 text-sm font-medium text-gbd-grey">Kaçınılacak geçiş</legend>
               {AVOID.map((a) => (
                 <label key={a.id} className="flex items-center gap-1.5">
                   <input
@@ -135,17 +136,17 @@ export function DistanceTool({ compact = false, initialFrom = null }: { compact?
             </fieldset>
           )}
           <button type="submit" disabled={busy} className={primaryButton}>
-            {busy ? "Calculating..." : "Calculate"}
+            {busy ? "Hesaplanıyor..." : "Hesapla"}
           </button>
         </div>
       </form>
 
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-red-600">{trError(error)}</p>}
       {result && (
         <div className="mt-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg bg-gbd-navy p-4 text-white">
-              <div className="text-xs uppercase tracking-wider text-gbd-gold">Distance</div>
+              <div className="text-xs uppercase tracking-wider text-gbd-gold">Mesafe</div>
               <div className="text-2xl font-extrabold tabular-nums">{fmtNumber(result.nm, 0)} nm</div>
             </div>
             <div className="rounded-lg bg-gbd-mist p-4">
@@ -155,14 +156,14 @@ export function DistanceTool({ compact = false, initialFrom = null }: { compact?
           </div>
           {result.passages.length > 0 && (
             <p className="text-sm">
-              <span className="text-gbd-grey">Via </span>
+              <span className="text-gbd-grey">Geçiş: </span>
               {result.passages.map((p) => PASSAGE_NAMES[p] ?? p).join(", ")}
             </p>
           )}
           {!compact && <RouteMap path={result.path} from={result.from.name} to={result.to.name} />}
         </div>
       )}
-      {!result && !error && <Muted>{compact ? "" : "Distances follow the Eurostat maritime network. Use them for estimates only, not for navigation or laytime."}</Muted>}
+      {!result && !error && <Muted>{compact ? "" : "Mesafeler Eurostat deniz ağına göre hesaplanır. Yalnızca tahmin içindir; seyir veya laytime hesabında kullanmayın."}</Muted>}
     </Card>
   );
 }

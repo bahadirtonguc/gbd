@@ -18,10 +18,10 @@ export function AuthNav() {
     return (
       <>
         <Link href="/register" className={link}>
-          Create account
+          Hesap oluştur
         </Link>
         <Link href="/login" className={button}>
-          Members only
+          Üye girişi
         </Link>
       </>
     );
@@ -37,20 +37,20 @@ export function AuthNav() {
   return (
     <>
       <Link href="/portal" className={link}>
-        Dashboard
+        Ana sayfa
       </Link>
       {access.member_id && (
         <Link href="/portal/profile" className={link}>
-          My profile
+          Profilim
         </Link>
       )}
       {access.is_admin && (
         <Link href="/admin" className={link}>
-          Admin
+          Yönetim
         </Link>
       )}
       <button onClick={signOut} className={button}>
-        Sign out
+        Çıkış
       </button>
     </>
   );

@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { COMPANY_TYPES, type CompanyRow, type MyAffiliation } from "@/lib/companies";
+import { COMPANY_TYPES, typeLabel, type CompanyRow, type MyAffiliation } from "@/lib/companies";
 import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/components/form";
 
 const today = () => new Date().toISOString().slice(0, 10);
-const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "");
+const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("tr-TR", { month: "short", year: "numeric" }) : "");
 
 // "Related companies" on My profile: the member links themselves to companies;
 // a GBD admin approves each link.
@@ -43,15 +43,15 @@ export function MyCompanies({ memberId }: { memberId: string }) {
   return (
     <section className="rounded-xl border border-gbd-line p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold uppercase tracking-wide text-gbd-navy">Related companies</h2>
+        <h2 className="text-lg font-bold uppercase tracking-wide text-gbd-navy">Şirketlerim</h2>
         {!adding && (
           <button type="button" onClick={() => setAdding(true)} className={secondaryButton}>
-            + Add company
+            + Şirket ekle
           </button>
         )}
       </div>
       <p className="mt-1 text-xs text-gbd-grey">
-        Link yourself to the companies you work or worked for. GBD approves each link before it shows in the directory.
+        Çalıştığınız veya daha önce çalıştığınız şirketlere kendinizi bağlayın. Her bağlantı, rehberde görünmeden önce GBD tarafından onaylanır.
       </p>
 
       {msg && (
@@ -60,7 +60,7 @@ export function MyCompanies({ memberId }: { memberId: string }) {
         </div>
       )}
 
-      {links && links.length === 0 && !adding && <p className="mt-3 text-gbd-grey">No company linked yet.</p>}
+      {links && links.length === 0 && !adding && <p className="mt-3 text-gbd-grey">Henüz bağlı şirket yok.</p>}
       {links && links.length > 0 && (
         <ul className="mt-3 divide-y divide-gbd-line/70">
           {links.map((a) => (
@@ -70,17 +70,17 @@ export function MyCompanies({ memberId }: { memberId: string }) {
               onSave={(title, start, end) =>
                 run(
                   supabase.rpc("update_my_affiliation", { p_id: a.id, p_title: title, p_start_date: start || null, p_end_date: end || null }),
-                  "Saved.",
+                  "Kaydedildi.",
                 )
               }
               onLeft={() =>
                 run(
                   supabase.rpc("update_my_affiliation", { p_id: a.id, p_title: a.title, p_start_date: a.start_date, p_end_date: today() }),
-                  "Marked as a previous company.",
+                  "Önceki şirket olarak işaretlendi.",
                 )
               }
-              onPrimary={() => run(supabase.rpc("set_my_primary_affiliation", { p_id: a.id }), "This is now your main company.")}
-              onWithdraw={() => run(supabase.from("affiliations").delete().eq("id", a.id), "Removed.")}
+              onPrimary={() => run(supabase.rpc("set_my_primary_affiliation", { p_id: a.id }), "Artık ana şirketiniz bu.")}
+              onWithdraw={() => run(supabase.from("affiliations").delete().eq("id", a.id), "Kaldırıldı.")}
             />
           ))}
         </ul>
@@ -102,11 +102,11 @@ export function MyCompanies({ memberId }: { memberId: string }) {
 
 function Badge({ a }: { a: MyAffiliation }) {
   const cls = "rounded-full px-2 py-0.5 text-xs font-semibold";
-  if (a.status === "pending") return <span className={`${cls} bg-amber-100 text-amber-800`}>Waiting for GBD approval</span>;
-  if (a.status === "rejected") return <span className={`${cls} bg-red-50 text-red-700`}>Not approved</span>;
-  if (a.end_date) return <span className="text-xs text-gbd-grey">Previous</span>;
-  if (a.is_primary) return <span className={`${cls} bg-gbd-navy text-white`}>Main company</span>;
-  return <span className={`${cls} bg-gbd-mist text-gbd-navy`}>Current</span>;
+  if (a.status === "pending") return <span className={`${cls} bg-amber-100 text-amber-800`}>GBD onayı bekleniyor</span>;
+  if (a.status === "rejected") return <span className={`${cls} bg-red-50 text-red-700`}>Onaylanmadı</span>;
+  if (a.end_date) return <span className="text-xs text-gbd-grey">Önceki</span>;
+  if (a.is_primary) return <span className={`${cls} bg-gbd-navy text-white`}>Ana şirket</span>;
+  return <span className={`${cls} bg-gbd-mist text-gbd-navy`}>Şu an</span>;
 }
 
 function LinkRow({
@@ -139,26 +139,26 @@ function LinkRow({
         ) : (
           <span className="font-semibold">{a.company?.name}</span>
         )}
-        {a.company?.status === "pending" && <span className="text-xs text-gbd-grey">(new company, suggested by you)</span>}
+        {a.company?.status === "pending" && <span className="text-xs text-gbd-grey">(yeni şirket, sizin öneriniz)</span>}
         {a.title && <span className="text-gbd-grey">{a.title}</span>}
         {(a.start_date || a.end_date) && (
           <span className="text-xs text-gbd-grey">
-            {fmt(a.start_date) || "?"} - {a.end_date ? fmt(a.end_date) : "today"}
+            {fmt(a.start_date) || "?"} - {a.end_date ? fmt(a.end_date) : "bugün"}
           </span>
         )}
         <Badge a={a} />
       </div>
-      {a.status === "rejected" && a.review_note && <p className="mt-1 text-xs text-red-700">GBD note: {a.review_note}</p>}
+      {a.status === "rejected" && a.review_note && <p className="mt-1 text-xs text-red-700">GBD notu: {a.review_note}</p>}
 
       {edit ? (
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          <Field label="Title">
+          <Field label="Unvan">
             <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
           </Field>
-          <Field label="Started">
+          <Field label="Başlangıç">
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
           </Field>
-          <Field label="Left (blank = still here)">
+          <Field label="Ayrılış (boş = hâlâ burada)">
             <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={inputClass} />
           </Field>
           <div className="flex gap-2 sm:col-span-3">
@@ -170,10 +170,10 @@ function LinkRow({
                 setEdit(false);
               }}
             >
-              Save
+              Kaydet
             </button>
             <button type="button" className={secondaryButton} onClick={() => setEdit(false)}>
-              Cancel
+              Vazgeç
             </button>
           </div>
         </div>
@@ -181,22 +181,22 @@ function LinkRow({
         <div className="mt-1 flex flex-wrap gap-3">
           {a.status !== "rejected" && (
             <button type="button" className={link} onClick={() => setEdit(true)}>
-              Edit
+              Düzenle
             </button>
           )}
           {approved && !a.end_date && !a.is_primary && (
             <button type="button" className={link} onClick={onPrimary}>
-              Make main company
+              Ana şirket yap
             </button>
           )}
           {approved && !a.end_date && (
-            <button type="button" className={link} onClick={() => confirm(`Mark ${a.company?.name} as a previous company?`) && onLeft()}>
-              I left this company
+            <button type="button" className={link} onClick={() => confirm(`${a.company?.name} önceki şirketiniz olarak işaretlensin mi?`) && onLeft()}>
+              Bu şirketten ayrıldım
             </button>
           )}
           {!approved && (
-            <button type="button" className={link} onClick={() => confirm("Remove this request?") && onWithdraw()}>
-              {a.status === "pending" ? "Withdraw request" : "Remove"}
+            <button type="button" className={link} onClick={() => confirm("Bu talep kaldırılsın mı?") && onWithdraw()}>
+              {a.status === "pending" ? "Talebi geri çek" : "Kaldır"}
             </button>
           )}
         </div>
@@ -216,6 +216,7 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
   const [city, setCity] = useState("");
   const [website, setWebsite] = useState("");
   const [types, setTypes] = useState<string[]>([]);
+  const [contact, setContact] = useState({ phone: "", email: "", address: "", linkedin_url: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -235,7 +236,7 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
     const supabase = createClient();
     const { error } = suggest
       ? await supabase.rpc("suggest_company", {
-          p: { name: q, city, website, types, title, start_date: start },
+          p: { name: q, city, website, types, title, start_date: start, ...contact },
         })
       : await supabase.rpc("request_affiliation", {
           p_company_id: pick!.id,
@@ -247,8 +248,8 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
     if (error) return setError(error.message);
     onDone(
       suggest
-        ? "Thank you. GBD will check the new company and your link, then they appear in the directory."
-        : "Request sent. Your link appears in the directory once GBD approves it.",
+        ? "Teşekkürler. GBD yeni şirketi ve bağlantınızı kontrol ettikten sonra rehberde görünecek."
+        : "Talebiniz gönderildi. GBD onayladığında bağlantınız rehberde görünecek.",
     );
   }
 
@@ -256,8 +257,8 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
     <div className="mt-4 space-y-3 rounded-lg bg-gbd-mist/50 p-4">
       {!pick && !suggest && (
         <>
-          <Field label="Search the company directory">
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Company name" className={inputClass} />
+          <Field label="Şirket rehberinde arayın">
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Şirket adı" className={inputClass} />
           </Field>
           {q.trim().length >= 2 && hits && (
             <ul className="divide-y divide-gbd-line rounded-md border border-gbd-line bg-white">
@@ -271,7 +272,7 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
               ))}
               <li>
                 <button type="button" onClick={() => setSuggest(true)} className="block w-full px-3 py-2 text-left text-sm font-semibold text-gbd-blue hover:bg-gbd-mist">
-                  {hits.length ? "Not in the list?" : "No match."} Add &quot;{q.trim()}&quot; as a new company
+                  {hits.length ? "Listede yok mu?" : "Sonuç yok."} &quot;{q.trim()}&quot; adını yeni şirket olarak ekleyin
                 </button>
               </li>
             </ul>
@@ -282,7 +283,7 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
       {(pick || suggest) && (
         <>
           <p className="text-sm">
-            {suggest ? "New company: " : "Company: "}
+            {suggest ? "Yeni şirket: " : "Şirket: "}
             <span className="font-semibold text-gbd-navy">{suggest ? q.trim() : pick!.name}</span>{" "}
             <button
               type="button"
@@ -292,19 +293,33 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
                 setSuggest(false);
               }}
             >
-              change
+              değiştir
             </button>
           </p>
           {suggest && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="City">
+              <Field label="Şehir">
                 <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} />
               </Field>
-              <Field label="Website">
-                <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="www.example.com" className={inputClass} />
+              <Field label="Web sitesi">
+                <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="www.ornek.com" className={inputClass} />
+              </Field>
+              <Field label="Telefon">
+                <input value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+90 212 ..." className={inputClass} />
+              </Field>
+              <Field label="E-posta">
+                <input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} placeholder="info@..." className={inputClass} />
+              </Field>
+              <Field label="LinkedIn sayfası">
+                <input value={contact.linkedin_url} onChange={(e) => setContact({ ...contact, linkedin_url: e.target.value })} placeholder="https://www.linkedin.com/company/..." className={inputClass} />
               </Field>
               <div className="sm:col-span-2">
-                <span className="text-sm font-medium text-gbd-grey">Company type</span>
+                <Field label="Adres">
+                  <input value={contact.address} onChange={(e) => setContact({ ...contact, address: e.target.value })} className={inputClass} />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-sm font-medium text-gbd-grey">Şirket türü</span>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {COMPANY_TYPES.map((t) => (
                     <button
@@ -313,7 +328,7 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
                       onClick={() => setTypes((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))}
                       className={`rounded-full border px-2.5 py-1 text-xs ${types.includes(t) ? "border-gbd-navy bg-gbd-navy text-white" : "border-gbd-line bg-white text-gbd-navy"}`}
                     >
-                      {t}
+                      {typeLabel(t)}
                     </button>
                   ))}
                 </div>
@@ -321,28 +336,28 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="My title">
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Dry cargo broker" className={inputClass} />
+            <Field label="Unvanım">
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="ör. Dry cargo broker" className={inputClass} />
             </Field>
-            <Field label="Started (optional)">
+            <Field label="Başlangıç (isteğe bağlı)">
               <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
             </Field>
           </div>
           {!suggest && (
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={current} onChange={(e) => setCurrent(e.target.checked)} />
-              This is my current main company
+              Şu anki ana şirketim
             </label>
           )}
           <button type="button" disabled={busy} onClick={submit} className={primaryButton}>
-            {busy ? "Sending..." : "Send to GBD for approval"}
+            {busy ? "Gönderiliyor..." : "GBD onayına gönder"}
           </button>
         </>
       )}
 
       {error && <Message kind="error">{error}</Message>}
       <button type="button" onClick={onCancel} className="text-xs font-semibold text-gbd-grey hover:underline">
-        Cancel
+        Vazgeç
       </button>
     </div>
   );

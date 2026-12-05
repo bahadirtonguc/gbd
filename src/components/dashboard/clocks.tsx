@@ -40,18 +40,18 @@ export function useNow(): number | null {
 export function WorldClocks() {
   const t = useNow();
   return (
-    <Card title="Market hours" action="Local time">
+    <Card title="Piyasa saatleri" action="Yerel saat">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
         {CITIES.map(({ city, tz }) => {
           const d = t ? new Date(t) : null;
-          const time = d?.toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" });
-          const hour = d ? Number(d.toLocaleString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false })) : null;
+          const time = d?.toLocaleTimeString("tr-TR", { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+          const hour = d ? Number(d.toLocaleString("tr-TR", { timeZone: tz, hour: "2-digit", hour12: false })) : null;
           const day = d?.toLocaleDateString("en-GB", { timeZone: tz, weekday: "short" });
           const open = hour !== null && hour >= 9 && hour < 18 && day !== "Sat" && day !== "Sun";
           return (
             <li key={city} className="flex items-center justify-between border-b border-gbd-line/70 pb-1">
               <span className="flex items-center gap-2">
-                <span className={`h-2 w-2 rounded-full ${open ? "bg-emerald-500" : "bg-gbd-line"}`} title={open ? "Office hours" : "Closed"} />
+                <span className={`h-2 w-2 rounded-full ${open ? "bg-emerald-500" : "bg-gbd-line"}`} title={open ? "Mesai saatinde" : "Kapalı"} />
                 {city}
               </span>
               <span className="font-semibold tabular-nums text-gbd-navy">

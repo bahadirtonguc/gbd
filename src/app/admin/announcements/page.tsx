@@ -62,7 +62,7 @@ function Editor() {
     if (!list) return;
     const files = [...list];
     const big = files.find((f) => f.size > MAX_MB * 1024 * 1024);
-    if (big) return setMsg({ kind: "error", text: `${big.name} is larger than ${MAX_MB} MB.` });
+    if (big) return setMsg({ kind: "error", text: `${big.name} ${MAX_MB} MB’tan büyük.` });
     setNewFiles((cur) => [...cur, ...files]);
     if (fileInput.current) fileInput.current.value = "";
   }
@@ -81,7 +81,7 @@ function Editor() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (draft.link && !/^https?:\/\//i.test(draft.link)) return setMsg({ kind: "error", text: "The link must start with https://" });
+    if (draft.link && !/^https?:\/\//i.test(draft.link)) return setMsg({ kind: "error", text: "Bağlantı https:// ile başlamalı." });
     setBusy(true);
     setMsg(null);
     const supabase = createClient();
@@ -94,7 +94,7 @@ function Editor() {
       if (error) return fail(error.message);
     } else {
       const { data, error } = await supabase.from("announcements").insert(fields).select("id").single();
-      if (error || !data) return fail(error?.message ?? "Could not save");
+      if (error || !data) return fail(error?.message ?? "Kaydedilemedi");
       id = data.id as string;
     }
 
@@ -117,7 +117,7 @@ function Editor() {
     if (removed.length) await supabase.storage.from(ANNOUNCEMENT_BUCKET).remove(removed);
 
     setBusy(false);
-    setMsg({ kind: "ok", text: draft.id ? "Announcement updated." : "Published. Members see it on their dashboard." });
+    setMsg({ kind: "ok", text: draft.id ? "Duyuru güncellendi." : "Yayınlandı. Üyeler ana sayfalarında görür." });
     setOpenId(id);
     reset();
     refresh();
@@ -134,7 +134,7 @@ function Editor() {
   }
 
   async function remove(a: Announcement) {
-    if (!confirm(`Delete "${a.title}" and its attachments?`)) return;
+    if (!confirm(`"${a.title}" ve ekleri silinsin mi?`)) return;
     const supabase = createClient();
     const { error } = await supabase.from("announcements").delete().eq("id", a.id);
     if (error) return setMsg({ kind: "error", text: error.message });
@@ -145,21 +145,21 @@ function Editor() {
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl items-start gap-6 px-6 py-8 lg:grid-cols-2">
-      <Card title={draft.id ? "Edit announcement" : "New announcement"}>
+    <main data-allow-turkish className="mx-auto grid w-full max-w-7xl items-start gap-6 px-6 py-8 lg:grid-cols-2">
+      <Card title={draft.id ? "Duyuruyu düzenle" : "Yeni duyuru"}>
         <form onSubmit={save} className="space-y-4">
-          <Field label="Title">
+          <Field label="Başlık">
             <input required value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className={inputClass} />
           </Field>
-          <Field label="Text">
+          <Field label="Metin">
             <textarea rows={8} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} className={inputClass} />
           </Field>
-          <Field label="Link (optional)">
+          <Field label="Bağlantı (isteğe bağlı)">
             <input value={draft.link} onChange={(e) => setDraft({ ...draft, link: e.target.value })} placeholder="https://" className={inputClass} />
           </Field>
 
           <div>
-            <span className="text-sm font-medium text-gbd-grey">Attachments</span>
+            <span className="text-sm font-medium text-gbd-grey">Ekler</span>
             <ul className="mt-1 space-y-1">
               {draft.kept.map((f) => (
                 <li key={f.path} className="flex items-center justify-between gap-2 rounded-md border border-gbd-line px-3 py-1.5 text-sm">
@@ -167,18 +167,18 @@ function Editor() {
                   <span className="flex shrink-0 items-center gap-3">
                     <span className="text-xs text-gbd-grey">{fmtSize(f.size)}</span>
                     <button type="button" onClick={() => setDraft({ ...draft, kept: draft.kept.filter((k) => k.path !== f.path) })} className="text-xs font-semibold text-red-600 hover:underline">
-                      Remove
+                      Kaldır
                     </button>
                   </span>
                 </li>
               ))}
               {newFiles.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 rounded-md border border-dashed border-gbd-blue px-3 py-1.5 text-sm">
-                  <span className="truncate">{f.name} <span className="text-xs text-gbd-blue">(new)</span></span>
+                  <span className="truncate">{f.name} <span className="text-xs text-gbd-blue">(yeni)</span></span>
                   <span className="flex shrink-0 items-center gap-3">
                     <span className="text-xs text-gbd-grey">{fmtSize(f.size)}</span>
                     <button type="button" onClick={() => setNewFiles((cur) => cur.filter((_, j) => j !== i))} className="text-xs font-semibold text-red-600 hover:underline">
-                      Remove
+                      Kaldır
                     </button>
                   </span>
                 </li>
@@ -192,27 +192,27 @@ function Editor() {
 
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={draft.pinned} onChange={(e) => setDraft({ ...draft, pinned: e.target.checked })} />
-            Pin to the top
+            En üste sabitle
           </label>
           {msg && <Message kind={msg.kind}>{msg.text}</Message>}
           <div className="flex gap-3">
             <button type="submit" disabled={busy} className={primaryButton}>
-              {busy ? "Saving..." : draft.id ? "Save changes" : "Publish"}
+              {busy ? "Kaydediliyor..." : draft.id ? "Değişiklikleri kaydet" : "Yayınla"}
             </button>
             {draft.id && (
               <button type="button" onClick={reset} className={secondaryButton}>
-                Cancel edit
+                Düzenlemeden vazgeç
               </button>
             )}
           </div>
         </form>
       </Card>
 
-      <Card title="Published" action={items ? `${items.length}` : undefined}>
+      <Card title="Yayınlananlar" action={items ? `${items.length}` : undefined}>
         {!items ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : items.length === 0 ? (
-          <Muted>Nothing published yet.</Muted>
+          <Muted>Henüz yayın yok.</Muted>
         ) : (
           <ul className="divide-y divide-gbd-line/70">
             {items.map((a) => {
@@ -223,19 +223,19 @@ function Editor() {
                   <button type="button" onClick={() => setOpenId(open ? null : a.id)} className="flex w-full items-start justify-between gap-3 text-left" aria-expanded={open}>
                     <span className="min-w-0">
                       <span className="block font-semibold text-gbd-navy hover:text-gbd-blue">
-                        {a.pinned && <span className="mr-2 rounded bg-gbd-gold px-1.5 text-[10px] font-bold uppercase">Pinned</span>}
+                        {a.pinned && <span className="mr-2 rounded bg-gbd-gold px-1.5 text-[10px] font-bold uppercase">Sabit</span>}
                         {a.title}
                       </span>
                       <span className="block text-xs text-gbd-grey">
-                        {new Date(a.published_at).toLocaleString("en-GB", { timeZone: "Europe/Istanbul" })}
-                        {files.length > 0 && ` · ${files.length} attachment${files.length > 1 ? "s" : ""}`}
+                        {new Date(a.published_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}
+                        {files.length > 0 && ` · ${files.length} ek`}
                       </span>
                     </span>
                     <span className="shrink-0 text-lg text-gbd-grey">{open ? "−" : "+"}</span>
                   </button>
                   {open && (
                     <div className="mt-3 space-y-2 rounded-lg bg-gbd-mist/40 p-3">
-                      {a.body ? <p className="whitespace-pre-line text-sm">{a.body}</p> : <p className="text-sm text-gbd-grey">No text.</p>}
+                      {a.body ? <p className="whitespace-pre-line text-sm">{a.body}</p> : <p className="text-sm text-gbd-grey">Metin yok.</p>}
                       {a.link_url && (
                         <a href={a.link_url} target="_blank" rel="noopener noreferrer" className="block text-sm text-gbd-blue hover:underline">
                           {a.link_url}
@@ -244,13 +244,13 @@ function Editor() {
                       <AttachmentList files={files} />
                       <div className="flex gap-4 pt-2 text-xs font-semibold">
                         <button onClick={() => edit(a)} className="text-gbd-navy hover:underline">
-                          Edit
+                          Düzenle
                         </button>
                         <button onClick={() => togglePin(a)} className="text-gbd-blue hover:underline">
-                          {a.pinned ? "Unpin" : "Pin"}
+                          {a.pinned ? "Sabitlemeyi kaldır" : "Sabitle"}
                         </button>
                         <button onClick={() => remove(a)} className="text-red-600 hover:underline">
-                          Delete
+                          Sil
                         </button>
                       </div>
                     </div>

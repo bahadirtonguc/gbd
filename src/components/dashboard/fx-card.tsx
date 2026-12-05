@@ -11,19 +11,19 @@ export function FxCard({ full = false }: { full?: boolean }) {
   const shown = full ? rates : rates.filter((r) => ["USD", "EUR", "GBP", "CHF", "JPY", "CNY"].includes(r.code));
 
   return (
-    <Card title="Exchange rates" action={data?.date ? `${data.source} · ${fmtDate(data.date)}` : undefined}>
+    <Card title="Döviz kurları" action={data?.date ? `${data.source} · ${fmtDate(data.date)}` : undefined}>
       {error || data?.source === "unavailable" ? (
-        <Muted>Rates are not available right now.</Muted>
+        <Muted>Kurlar şu anda alınamıyor.</Muted>
       ) : !data ? (
-        <Muted>Loading...</Muted>
+        <Muted>Yükleniyor...</Muted>
       ) : (
         <>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-gbd-grey">
-                <th className="pb-2 font-semibold">TRY per</th>
-                <th className="pb-2 text-right font-semibold">Buying</th>
-                <th className="pb-2 text-right font-semibold">Selling</th>
+                <th className="pb-2 font-semibold">TL karşılığı</th>
+                <th className="pb-2 text-right font-semibold">Alış</th>
+                <th className="pb-2 text-right font-semibold">Satış</th>
               </tr>
             </thead>
             <tbody>

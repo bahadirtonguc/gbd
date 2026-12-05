@@ -48,11 +48,11 @@ export function IndicesCard() {
   const latest = rows?.[0]?.as_of;
 
   return (
-    <Card title="Freight indices" action={latest ? `Baltic Exchange · ${fmtDate(latest)}` : undefined}>
+    <Card title="Navlun endeksleri" action={latest ? `Baltic Exchange · ${fmtDate(latest)}` : undefined}>
       {!rows ? (
-        <Muted>Loading...</Muted>
+        <Muted>Yükleniyor...</Muted>
       ) : rows.length === 0 ? (
-        <Muted>No index values entered yet. GBD admins add the daily closing values.</Muted>
+        <Muted>Henüz endeks değeri girilmedi. Günlük kapanış değerlerini GBD yöneticileri ekler.</Muted>
       ) : (
         <ul className="divide-y divide-gbd-line/70 text-sm">
           {INDEX_CODES.filter((c) => byCode.has(c)).map((code) => {

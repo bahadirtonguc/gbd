@@ -1,4 +1,5 @@
 // Small shared form pieces in GBD style.
+import { trError } from "@/lib/errors";
 
 export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -41,7 +42,7 @@ export function Field({
 export function Message({ kind, children }: { kind: "error" | "ok"; children: React.ReactNode }) {
   return (
     <p className={`rounded-md p-3 text-sm ${kind === "error" ? "bg-red-50 text-red-700" : "bg-gbd-mist text-gbd-navy"}`}>
-      {children}
+      {kind === "error" && typeof children === "string" ? trError(children) : children}
     </p>
   );
 }

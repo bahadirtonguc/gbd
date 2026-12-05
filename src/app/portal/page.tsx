@@ -27,9 +27,9 @@ export default function DashboardPage() {
 type Me = { first_name: string; kvkk_consent_at: string | null; is_listed: boolean; photo_path: string | null; bio: string | null };
 
 function greeting(now: number | null) {
-  if (!now) return "Welcome";
-  const h = Number(new Date(now).toLocaleString("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", hour12: false }));
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  if (!now) return "Hoş geldiniz";
+  const h = Number(new Date(now).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", hour12: false }));
+  return h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
 }
 
 function Dashboard({ access }: { access: Access }) {
@@ -56,10 +56,10 @@ function Dashboard({ access }: { access: Access }) {
 
   const isMember = access.is_admin || access.is_active_member;
   const todo: string[] = [];
-  if (me && !me.kvkk_consent_at) todo.push("give your KVKK consent");
-  if (me && me.kvkk_consent_at && !me.is_listed) todo.push("choose to appear in the directory");
-  if (me && !me.photo_path) todo.push("add a photo");
-  if (me && !me.bio) todo.push("write a short bio");
+  if (me && !me.kvkk_consent_at) todo.push("KVKK onayınızı verin");
+  if (me && me.kvkk_consent_at && !me.is_listed) todo.push("rehberde görünmeyi seçin");
+  if (me && !me.photo_path) todo.push("fotoğraf ekleyin");
+  if (me && !me.bio) todo.push("kısa bir özgeçmiş yazın");
 
   return (
     <>
@@ -68,27 +68,27 @@ function Dashboard({ access }: { access: Access }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gbd-blue">
-              {now && new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" })}
+              {now && new Date(now).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" })}
             </p>
             <h1 className="mt-1 text-3xl font-light uppercase text-gbd-navy">
               {greeting(now)}
               {me ? (
                 <>
-                  , <span className="font-extrabold">{me.first_name}</span>
+                  , <span lang="en" className="font-extrabold">{me.first_name}</span>
                 </>
               ) : access.is_admin ? (
-                <span className="font-extrabold"> GBD admin</span>
+                <span className="font-extrabold"> GBD yönetimi</span>
               ) : null}
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
             {[
-              ...(isMember ? [["/portal/directory", "Find a member"], ["/portal/cv-bank", "CV bank"]] : []),
-              ["/portal/glossary", "Abbreviations"],
-              ["/portal/ports", "Turkish ports"],
-              ["/portal/distances", "Port distances"],
-              ...(access.member_id ? [["/portal/membership", "My membership"]] : []),
-              ...(access.is_admin ? [["/admin", "Admin"]] : []),
+              ...(isMember ? [["/portal/directory", "Üye bul"], ["/portal/companies", "Şirketler"], ["/portal/cv-bank", "CV bankası"]] : []),
+              ["/portal/glossary", "Kısaltmalar"],
+              ["/portal/ports", "Türk limanları"],
+              ["/portal/distances", "Liman mesafeleri"],
+              ...(access.member_id ? [["/portal/membership", "Üyeliğim"]] : []),
+              ...(access.is_admin ? [["/admin", "Yönetim"]] : []),
             ].map(([href, label]) => (
               <Link key={href} href={href} className="rounded-md border border-gbd-navy px-3 py-2 text-xs font-bold uppercase tracking-wide text-gbd-navy hover:bg-gbd-navy hover:text-white">
                 {label}
@@ -101,26 +101,26 @@ function Dashboard({ access }: { access: Access }) {
 
         {todo.length > 0 && (
           <p className="rounded-lg border-l-4 border-gbd-gold bg-amber-50 px-4 py-3 text-sm">
-            Complete your profile: {todo.join(", ")}.{" "}
+            Profilinizi tamamlayın: {todo.join(", ")}.{" "}
             <Link href="/portal/profile" className="font-bold text-gbd-navy underline">
-              Go to my profile
+              Profilime git
             </Link>
           </p>
         )}
 
         {owed.length > 0 && (
           <p className="rounded-lg border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm">
-            You have outstanding membership dues: <strong>{owed.map(([cur, v]) => fmtMoney(v, cur)).join(" + ")}</strong>.{" "}
+            Ödenmemiş üyelik aidatınız var: <strong>{owed.map(([cur, v]) => fmtMoney(v, cur)).join(" + ")}</strong>.{" "}
             <Link href="/portal/membership" className="font-bold text-gbd-navy underline">
-              See details
+              Ayrıntılar
             </Link>
           </p>
         )}
 
         {!isMember && (
           <p className="rounded-lg border-l-4 border-gbd-blue bg-gbd-mist px-4 py-3 text-sm">
-            Your account is not linked to a GBD member record yet, so the member directory, CV bank, announcements and
-            freight indices are hidden. Sign up with the e-mail address GBD has on file for you, or contact GBD.
+            Hesabınız henüz bir GBD üye kaydına bağlı değil; bu yüzden üye rehberi, CV bankası, duyurular ve navlun
+            endeksleri gizli. GBD kayıtlarındaki e-posta adresinizle hesap oluşturun veya GBD ile iletişime geçin.
           </p>
         )}
 
@@ -167,7 +167,7 @@ function QuickReference({ sizesOnly = false }: { sizesOnly?: boolean }) {
     const dry = SEGMENTS[0].classes.filter((c) => ["Handysize", "Supramax", "Kamsarmax", "Capesize"].includes(c.name));
     const wet = SEGMENTS[1].classes.filter((c) => ["MR (Medium Range)", "Aframax / LR2", "Suezmax", "VLCC"].includes(c.name));
     return (
-      <Card title="Vessel sizes" action={<Link href="/portal/vessel-types" className="text-gbd-blue hover:underline">All classes</Link>}>
+      <Card title="Gemi boyutları" action={<Link href="/portal/vessel-types" className="text-gbd-blue hover:underline">Tüm sınıflar</Link>}>
         <ul className="space-y-1.5 text-sm">
           {[...dry, ...wet].map((c) => (
             <li key={c.name} className="flex justify-between gap-3 border-b border-gbd-line/70 pb-1">
@@ -180,10 +180,10 @@ function QuickReference({ sizesOnly = false }: { sizesOnly?: boolean }) {
     );
   }
   return (
-    <Card title="Reference">
+    <Card title="Başvuru">
       {now && (
         <div className="mb-4 rounded-lg bg-gbd-navy p-4 text-white">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gbd-gold">Term of the day</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-gbd-gold">Günün terimi</p>
           <p className="text-xl font-extrabold">{term.abbr}</p>
           <p className="text-sm">{term.meaning}</p>
           {term.note && <p className="mt-1 text-xs text-white/70">{term.note}</p>}
@@ -191,14 +191,14 @@ function QuickReference({ sizesOnly = false }: { sizesOnly?: boolean }) {
       )}
       <div className="grid grid-cols-2 gap-2 text-sm">
         {[
-          ["/portal/glossary", "Abbreviations"],
-          ["/portal/vessel-types", "Vessel sizes"],
-          ["/portal/distances", "Port distances"],
-          ["/portal/weather", "Weather map"],
+          ["/portal/glossary", "Kısaltmalar"],
+          ["/portal/vessel-types", "Gemi boyutları"],
+          ["/portal/distances", "Liman mesafeleri"],
+          ["/portal/weather", "Hava durumu"],
           ["/portal/incoterms", "Incoterms 2020"],
-          ["/portal/ais", "Live AIS"],
-          ["/portal/ports", "Turkish ports"],
-          ["/portal/bunkers", "Bunker prices"],
+          ["/portal/ais", "Canlı AIS"],
+          ["/portal/ports", "Türk limanları"],
+          ["/portal/bunkers", "Bunker fiyatları"],
         ].map(([href, label]) => (
           <Link key={href} href={href} className="rounded-md border border-gbd-line px-3 py-2 font-semibold text-gbd-navy hover:border-gbd-blue">
             {label}

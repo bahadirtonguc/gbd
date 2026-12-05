@@ -65,33 +65,33 @@ export function Gate({
 }) {
   const state = useAccess();
 
-  if (state.status === "loading") return <Notice>Loading...</Notice>;
+  if (state.status === "loading") return <Notice>Yükleniyor...</Notice>;
   if (state.status === "signed-out")
     return (
       <Notice>
-        Please{" "}
+        Devam etmek için lütfen{" "}
         <Link href="/login" className="font-semibold text-gbd-blue underline">
-          sign in
-        </Link>{" "}
-        to continue.
+          giriş yapın
+        </Link>
+        .
       </Notice>
     );
 
   const { access } = state;
-  if (need === "admin" && !access.is_admin) return <Notice>This page is for GBD admins only.</Notice>;
+  if (need === "admin" && !access.is_admin) return <Notice>Bu sayfa yalnızca GBD yöneticileri içindir.</Notice>;
   if (need === "member" && !access.is_admin && !access.is_active_member) {
     return (
       <Notice>
         {access.member_id ? (
           <>
-            Your membership is not active. See{" "}
+            Üyeliğiniz aktif değil. Durumunuzu ve aidatlarınızı{" "}
             <Link href="/portal/membership" className="font-semibold text-gbd-blue underline">
-              my membership
+              Üyeliğim
             </Link>{" "}
-            for your status and dues, or contact GBD.
+            sayfasında görebilir veya GBD ile iletişime geçebilirsiniz.
           </>
         ) : (
-          `No member record was found for ${state.user.email}. Sign up with the e-mail address GBD has on file for you, or contact GBD to update it.`
+          `${state.user.email} için üye kaydı bulunamadı. GBD kayıtlarındaki e-posta adresinizle hesap oluşturun veya adresinizi güncellemesi için GBD ile iletişime geçin.`
         )}
       </Notice>
     );

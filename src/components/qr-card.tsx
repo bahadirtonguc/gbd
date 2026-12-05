@@ -37,17 +37,17 @@ export function QrCard({ url, name }: { url: string; name: string }) {
           {url}
         </a>
         <div className="flex flex-wrap gap-3 font-semibold">
-          <button type="button" onClick={downloadPng} className="text-gbd-navy hover:underline">Download PNG</button>
-          <button type="button" onClick={downloadSvg} className="text-gbd-navy hover:underline">Download SVG (for print)</button>
+          <button type="button" onClick={downloadPng} className="text-gbd-navy hover:underline">PNG indir</button>
+          <button type="button" onClick={downloadSvg} className="text-gbd-navy hover:underline">SVG indir (baskı için)</button>
           <button
             type="button"
             onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true))}
             className="text-gbd-navy hover:underline"
           >
-            {copied ? "Copied" : "Copy link"}
+            {copied ? "Kopyalandı" : "Bağlantıyı kopyala"}
           </button>
         </div>
-        <p className="text-xs text-gbd-grey">Put it on your business card or e-mail signature. The page always shows your latest details.</p>
+        <p className="text-xs text-gbd-grey">Kartvizitinize veya e-posta imzanıza ekleyin. Sayfa her zaman güncel bilgilerinizi gösterir.</p>
       </div>
     </div>
   );

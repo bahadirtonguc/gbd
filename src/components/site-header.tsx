@@ -11,7 +11,7 @@ export function SiteHeader() {
           <span className="leading-tight">
             <span className="block text-lg font-bold tracking-wide text-gbd-navy">GBD</span>
             <span className="block text-xs font-semibold uppercase tracking-[0.15em] text-gbd-blue">
-              Member Portal
+              Üye Portalı
             </span>
           </span>
         </Link>

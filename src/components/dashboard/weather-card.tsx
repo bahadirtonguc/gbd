@@ -22,26 +22,26 @@ export function WeatherCard() {
   const { data, error } = useJson<WeatherData>("/api/feeds/weather");
   return (
     <Card
-      title="Port weather"
+      title="Liman hava durumu"
       action={
         data?.updated
-          ? new Date(data.updated).toLocaleTimeString("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }) + " TRT"
+          ? new Date(data.updated).toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }) + " TRT"
           : undefined
       }
     >
       {error ? (
-        <Muted>Weather is not available right now.</Muted>
+        <Muted>Hava durumu şu anda alınamıyor.</Muted>
       ) : !data ? (
-        <Muted>Loading...</Muted>
+        <Muted>Yükleniyor...</Muted>
       ) : (
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wide text-gbd-grey">
-              <th className="pb-2 font-semibold">Port</th>
-              <th className="pb-2 text-right font-semibold">Wind</th>
+              <th className="pb-2 font-semibold">Liman</th>
+              <th className="pb-2 text-right font-semibold">Rüzgâr</th>
               <th className="pb-2 text-right font-semibold">Bft</th>
-              <th className="pb-2 text-right font-semibold">Wave</th>
-              <th className="pb-2 text-right font-semibold">Air</th>
+              <th className="pb-2 text-right font-semibold">Dalga</th>
+              <th className="pb-2 text-right font-semibold">Hava</th>
             </tr>
           </thead>
           <tbody>
@@ -64,7 +64,7 @@ export function WeatherCard() {
           </tbody>
         </table>
       )}
-      <p className="mt-3 text-xs text-gbd-grey">Model data from Open-Meteo. Not for navigation.</p>
+      <p className="mt-3 text-xs text-gbd-grey">Model verisi: Open-Meteo. Seyir amaçlı kullanılmaz.</p>
     </Card>
   );
 }

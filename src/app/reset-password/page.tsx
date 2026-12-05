@@ -16,33 +16,33 @@ export default function ResetPasswordPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError("Use at least 8 characters for the password.");
-    if (password !== repeat) return setError("The two passwords do not match.");
+    if (password.length < 8) return setError("Şifre en az 8 karakter olmalı.");
+    if (password !== repeat) return setError("İki şifre aynı değil.");
     setBusy(true);
     const { error } = await createClient().auth.updateUser({ password });
     setBusy(false);
     if (error) {
       return setError(
-        error.message.includes("session") ? "This reset link has expired. Request a new one." : error.message,
+        error.message.includes("session") ? "Bu sıfırlama bağlantısının süresi dolmuş. Yeni bir bağlantı isteyin." : error.message,
       );
     }
     router.push("/portal");
   }
 
   return (
-    <AuthCard title="New password">
+    <AuthCard title="Yeni şifre">
       <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="New password" hint="At least 8 characters.">
+        <Field label="Yeni şifre" hint="En az 8 karakter.">
           <input type="password" required autoComplete="new-password" value={password}
             onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         </Field>
-        <Field label="Repeat password">
+        <Field label="Şifre (tekrar)">
           <input type="password" required autoComplete="new-password" value={repeat}
             onChange={(e) => setRepeat(e.target.value)} className={inputClass} />
         </Field>
         {error && <Message kind="error">{error}</Message>}
         <button type="submit" disabled={busy} className={`w-full ${primaryButton}`}>
-          {busy ? "Saving..." : "Save password"}
+          {busy ? "Kaydediliyor..." : "Şifreyi kaydet"}
         </button>
       </form>
     </AuthCard>

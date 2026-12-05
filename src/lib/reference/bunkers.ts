@@ -4,9 +4,9 @@ export const BUNKER_GRADES = ["VLSFO", "HSFO", "MGO"] as const;
 export type BunkerGrade = (typeof BUNKER_GRADES)[number];
 
 export const GRADE_INFO: Record<BunkerGrade, string> = {
-  VLSFO: "Very low sulphur fuel oil, max 0.50% S (IMO 2020 compliant)",
-  HSFO: "High sulphur fuel oil (IFO 380), for ships with scrubbers",
-  MGO: "Marine gasoil, max 0.10% S (ECA zones, in port in the EU)",
+  VLSFO: "Çok düşük kükürtlü fuel oil, en fazla %0,50 S (IMO 2020 uyumlu)",
+  HSFO: "Yüksek kükürtlü fuel oil (IFO 380), scrubber’lı gemiler için",
+  MGO: "Marin motorin, en fazla %0,10 S (ECA bölgeleri, AB limanlarında)",
 };
 
 // Turkish ports first, then the main hubs Turkish owners compare against.
@@ -26,7 +26,7 @@ export const BUNKER_PORTS: { port: string; group: "Turkey" | "Mediterranean" | "
 ];
 
 // Automatic world average series (see src/lib/feeds/bunkers.ts).
-export const BUNKER_FEED_PORT = "World avg (20 ports)";
+export const BUNKER_FEED_PORT = "Dünya ort. (20 liman)";
 export const BUNKER_FEED_SOURCE = {
   label: "USDA AgTransport, from Ship & Bunker",
   url: "https://agtransport.usda.gov/Fuel/Daily-Bunker-Fuel-Prices/4v3x-mj86",

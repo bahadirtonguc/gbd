@@ -21,8 +21,8 @@ export default function MembershipPage() {
           <main className="mx-auto max-w-3xl px-6 py-16">
             <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6">
               {state.access.is_admin
-                ? "This is an admin account without a member record. See Admin > Dues for all members."
-                : `No member record was found for ${state.user.email}. Please contact GBD.`}
+                ? "Bu, üye kaydı olmayan bir yönetici hesabıdır. Tüm üyeler için Yönetim > Aidatlar sayfasına bakın."
+                : `${state.user.email} için üye kaydı bulunamadı. Lütfen GBD ile iletişime geçin.`}
             </p>
           </main>
         )
@@ -59,28 +59,28 @@ function MyMembership({ memberId }: { memberId: string }) {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-8">
       <h1 className="text-3xl font-light uppercase text-gbd-navy">
-        My <span className="font-extrabold">membership</span>
+        <span className="font-extrabold">Üyeliğim</span>
       </h1>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card title="Membership">
+        <Card title="Üyelik">
           {ms === undefined ? (
-            <Muted>Loading...</Muted>
+            <Muted>Yükleniyor...</Muted>
           ) : ms === null ? (
-            <Muted>No membership record yet. Please contact GBD.</Muted>
+            <Muted>Henüz üyelik kaydı yok. Lütfen GBD ile iletişime geçin.</Muted>
           ) : (
             <dl className="grid grid-cols-2 gap-y-3 text-sm">
-              <dt className="text-gbd-grey">Status</dt>
+              <dt className="text-gbd-grey">Durum</dt>
               <dd>
                 <StatusBadge status={ms.status} />
               </dd>
-              <dt className="text-gbd-grey">Membership no.</dt>
+              <dt className="text-gbd-grey">Üyelik no</dt>
               <dd className="font-semibold">{ms.membership_number ?? "-"}</dd>
-              <dt className="text-gbd-grey">Member since</dt>
+              <dt className="text-gbd-grey">Üyelik başlangıcı</dt>
               <dd>{ms.start_date ? fmtDate(ms.start_date) : "-"}</dd>
               {ms.end_date && (
                 <>
-                  <dt className="text-gbd-grey">Ended</dt>
+                  <dt className="text-gbd-grey">Bitiş</dt>
                   <dd>{fmtDate(ms.end_date)}</dd>
                 </>
               )}
@@ -88,13 +88,13 @@ function MyMembership({ memberId }: { memberId: string }) {
           )}
         </Card>
 
-        <Card title="Balance">
+        <Card title="Bakiye">
           {!dues ? (
-            <Muted>Loading...</Muted>
+            <Muted>Yükleniyor...</Muted>
           ) : owed.length === 0 ? (
             <div className="text-sm">
-              <p className="text-2xl font-bold text-emerald-700">Nothing outstanding</p>
-              <p className="mt-1 text-gbd-grey">{dues.length ? "All dues are paid. Thank you." : "No dues have been charged yet."}</p>
+              <p className="text-2xl font-bold text-emerald-700">Borcunuz yok</p>
+              <p className="mt-1 text-gbd-grey">{dues.length ? "Tüm aidatlar ödendi. Teşekkür ederiz." : "Henüz aidat tahakkuk etmedi."}</p>
             </div>
           ) : (
             <div className="text-sm">
@@ -104,31 +104,31 @@ function MyMembership({ memberId }: { memberId: string }) {
                 </p>
               ))}
               <p className="mt-1 text-gbd-grey">
-                outstanding{overdue > 0 && `, ${overdue} item${overdue > 1 ? "s" : ""} overdue`}. Please contact the GBD
-                secretariat for payment details, and quote your membership number with the payment.
+                ödenmemiş borç{overdue > 0 && `, ${overdue} kalem gecikmiş`}. Ödeme bilgileri için GBD sekreterliğiyle
+                iletişime geçin ve ödemede üyelik numaranızı belirtin.
               </p>
             </div>
           )}
         </Card>
       </div>
 
-      <Card title="Dues and payments">
+      <Card title="Aidatlar ve ödemeler">
         {!dues ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : dues.length === 0 ? (
-          <Muted>No dues recorded.</Muted>
+          <Muted>Kayıtlı aidat yok.</Muted>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
-                  <th className="pb-2 pr-3 text-left">Year</th>
-                  <th className="pb-2 pr-3 text-left">Item</th>
-                  <th className="pb-2 pr-3 text-left">Due date</th>
-                  <th className="pb-2 pr-3 text-right">Amount</th>
-                  <th className="pb-2 pr-3 text-right">Paid</th>
-                  <th className="pb-2 pr-3 text-right">Open</th>
-                  <th className="pb-2 text-left">Status</th>
+                  <th className="pb-2 pr-3 text-left">Yıl</th>
+                  <th className="pb-2 pr-3 text-left">Kalem</th>
+                  <th className="pb-2 pr-3 text-left">Son ödeme</th>
+                  <th className="pb-2 pr-3 text-right">Tutar</th>
+                  <th className="pb-2 pr-3 text-right">Ödenen</th>
+                  <th className="pb-2 pr-3 text-right">Kalan</th>
+                  <th className="pb-2 text-left">Durum</th>
                 </tr>
               </thead>
               <tbody>

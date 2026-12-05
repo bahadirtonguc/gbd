@@ -39,17 +39,17 @@ function Editor() {
       as_of: date,
       value: Number(values[code].replace(/[\s,]/g, "")),
     }));
-    if (entries.length === 0) return setMsg({ kind: "error", text: "Enter at least one value." });
-    if (entries.some((r) => !Number.isFinite(r.value) || r.value < 0)) return setMsg({ kind: "error", text: "Values must be numbers." });
+    if (entries.length === 0) return setMsg({ kind: "error", text: "En az bir değer girin." });
+    if (entries.some((r) => !Number.isFinite(r.value) || r.value < 0)) return setMsg({ kind: "error", text: "Değerler sayı olmalı." });
     const { error } = await createClient().from("market_indices").upsert(entries, { onConflict: "code,as_of" });
     if (error) return setMsg({ kind: "error", text: error.message });
     setValues({});
-    setMsg({ kind: "ok", text: `Saved ${entries.length} value(s) for ${date}.` });
+    setMsg({ kind: "ok", text: `${date} için ${entries.length} değer kaydedildi.` });
     refresh();
   }
 
   async function remove(r: Row) {
-    if (!confirm(`Delete ${r.code} for ${r.as_of}?`)) return;
+    if (!confirm(`${r.as_of} tarihli ${r.code} silinsin mi?`)) return;
     await createClient().from("market_indices").delete().eq("id", r.id);
     refresh();
   }
@@ -58,9 +58,9 @@ function Editor() {
 
   return (
     <main className="mx-auto grid w-full max-w-7xl gap-6 px-6 py-8 lg:grid-cols-3">
-      <Card title="Enter closing values">
+      <Card title="Kapanış değerlerini girin">
         <form onSubmit={save} className="space-y-4">
-          <Field label="Date">
+          <Field label="Tarih">
             <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
           </Field>
           {INDEX_CODES.map((code) => (
@@ -75,26 +75,26 @@ function Editor() {
           ))}
           {msg && <Message kind={msg.kind}>{msg.text}</Message>}
           <button type="submit" className={primaryButton}>
-            Save
+            Kaydet
           </button>
           <p className="text-xs text-gbd-grey">
-            Baltic Exchange data is licensed. Enter values GBD is allowed to share with its members. Saving the same
-            date again overwrites it.
+            Baltic Exchange verileri lisanslıdır. Yalnızca GBD’nin üyeleriyle paylaşma hakkı olan değerleri girin. Aynı
+            tarihi tekrar kaydetmek öncekinin üzerine yazar.
           </p>
         </form>
       </Card>
 
-      <Card title="Recent values" className="lg:col-span-2">
+      <Card title="Son değerler" className="lg:col-span-2">
         {!rows ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : rows.length === 0 ? (
-          <Muted>No values yet.</Muted>
+          <Muted>Henüz değer yok.</Muted>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wide text-gbd-grey">
                 <tr>
-                  <th className="pb-2 pr-3 text-left">Date</th>
+                  <th className="pb-2 pr-3 text-left">Tarih</th>
                   {INDEX_CODES.map((c) => (
                     <th key={c} className="pb-2 pr-3 text-right">{c}</th>
                   ))}
@@ -109,8 +109,8 @@ function Editor() {
                       return (
                         <td key={c} className="py-1.5 pr-3 text-right tabular-nums">
                           {r ? (
-                            <button title="Delete this value" onClick={() => remove(r)} className="hover:text-red-600 hover:line-through">
-                              {Number(r.value).toLocaleString("en-GB")}
+                            <button title="Bu değeri sil" onClick={() => remove(r)} className="hover:text-red-600 hover:line-through">
+                              {Number(r.value).toLocaleString("tr-TR")}
                             </button>
                           ) : (
                             <span className="text-gbd-line">-</span>

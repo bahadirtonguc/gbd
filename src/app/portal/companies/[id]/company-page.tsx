@@ -9,7 +9,7 @@ import { PHOTO_BUCKET, useSignedUrls } from "@/lib/storage";
 import type { ActivityArea } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
 import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/components/form";
-import { COMPANY_TYPES, CompanyLogo, LOGO_BUCKET, type Company, type CompanyPerson, type CompanyProfile } from "@/lib/companies";
+import { COMPANY_TYPES, typeLabel, CompanyLogo, LOGO_BUCKET, type Company, type CompanyPerson, type CompanyProfile } from "@/lib/companies";
 
 export function CompanyPage() {
   return <Gate need="member">{(s) => <View myMemberId={s.access.member_id} />}</Gate>;
@@ -34,8 +34,8 @@ function View({ myMemberId }: { myMemberId: string | null }) {
     load();
   }, [load]);
 
-  if (p === undefined) return <p className="text-gbd-grey">Loading...</p>;
-  if (p === null) return <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6">This company is not in the directory.</p>;
+  if (p === undefined) return <p className="text-gbd-grey">Yükleniyor...</p>;
+  if (p === null) return <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6">Bu şirket rehberde yok.</p>;
 
   const c = p.company;
   const current = p.people.filter((x) => x.current);
@@ -43,16 +43,16 @@ function View({ myMemberId }: { myMemberId: string | null }) {
   const linked = myMemberId && p.people.some((x) => x.member_id === myMemberId);
 
   async function joinRequest() {
-    const title = prompt(`Your title at ${c.name} (optional)`);
+    const title = prompt(`${c.name} şirketindeki unvanınız (isteğe bağlı)`);
     if (title === null) return;
     const { error } = await createClient().rpc("request_affiliation", { p_company_id: c.id, p_title: title || null });
-    setMsg(error ? { kind: "error", text: error.message } : { kind: "ok", text: "Request sent. You appear here once GBD approves it." });
+    setMsg(error ? { kind: "error", text: error.message } : { kind: "ok", text: "Talebiniz gönderildi. GBD onayladığında burada görüneceksiniz." });
   }
 
   return (
     <div className="space-y-6">
       <Link href="/portal/companies" className="text-sm font-semibold text-gbd-blue hover:underline">
-        &larr; Companies
+        &larr; Şirketler
       </Link>
 
       <section className="rounded-xl border border-gbd-line bg-white p-6">
@@ -63,18 +63,18 @@ function View({ myMemberId }: { myMemberId: string | null }) {
             {c.legal_name && c.legal_name !== c.name && <p className="text-sm text-gbd-grey">{c.legal_name}</p>}
             <p className="text-sm text-gbd-grey">{[c.city, c.country].filter(Boolean).join(", ")}</p>
             {c.status === "pending" && (
-              <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Waiting for approval</p>
+              <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Onay bekliyor</p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             {p.can_edit && !edit && (
               <button type="button" onClick={() => setEdit(true)} className={secondaryButton}>
-                Edit company
+                Şirket bilgilerini düzenle
               </button>
             )}
             {myMemberId && !linked && (
               <button type="button" onClick={joinRequest} className={secondaryButton}>
-                I work here
+                Burada çalışıyorum
               </button>
             )}
           </div>
@@ -101,7 +101,7 @@ function View({ myMemberId }: { myMemberId: string | null }) {
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {c.types.map((t) => (
                   <span key={t} className="rounded-full bg-gbd-navy px-2.5 py-0.5 text-xs font-semibold text-white">
-                    {t}
+                    {typeLabel(t)}
                   </span>
                 ))}
                 {p.area_names.map((t) => (
@@ -113,23 +113,23 @@ function View({ myMemberId }: { myMemberId: string | null }) {
             )}
             {c.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{c.description}</p>}
             <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-              {c.address && <Info label="Address">{c.address}</Info>}
+              {c.address && <Info label="Adres">{c.address}</Info>}
               {c.phone && (
-                <Info label="Phone">
+                <Info label="Telefon">
                   <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="text-gbd-blue hover:underline">
                     {c.phone}
                   </a>
                 </Info>
               )}
               {c.email && (
-                <Info label="E-mail">
+                <Info label="E-posta">
                   <a href={`mailto:${c.email}`} className="text-gbd-blue hover:underline">
                     {c.email}
                   </a>
                 </Info>
               )}
               {c.website && (
-                <Info label="Website">
+                <Info label="Web sitesi">
                   <a href={c.website} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">
                     {c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
                   </a>
@@ -138,7 +138,7 @@ function View({ myMemberId }: { myMemberId: string | null }) {
               {c.linkedin_url && (
                 <Info label="LinkedIn">
                   <a href={c.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-gbd-blue hover:underline">
-                    Company page
+                    Şirket sayfası
                   </a>
                 </Info>
               )}
@@ -147,8 +147,8 @@ function View({ myMemberId }: { myMemberId: string | null }) {
         )}
       </section>
 
-      <People title="GBD members working here" people={current} photos={photos} managers={p.managers} empty="No member linked yet." />
-      {previous.length > 0 && <People title="Previously worked here" people={previous} photos={photos} managers={[]} />}
+      <People title="Burada çalışan GBD üyeleri" people={current} photos={photos} managers={p.managers} empty="Henüz bağlı üye yok." />
+      {previous.length > 0 && <People title="Daha önce burada çalışanlar" people={previous} photos={photos} managers={[]} />}
     </div>
   );
 }
@@ -192,7 +192,7 @@ function People({
                   <span className="block font-semibold text-gbd-navy">
                     {x.first_name} {x.last_name}
                     {managers.includes(x.member_id) && (
-                      <span className="ml-2 rounded-full bg-gbd-mist px-2 py-0.5 text-[10px] font-bold uppercase text-gbd-navy">Page manager</span>
+                      <span className="ml-2 rounded-full bg-gbd-mist px-2 py-0.5 text-[10px] font-bold uppercase text-gbd-navy">Sayfa yöneticisi</span>
                     )}
                   </span>
                   <span className="block truncate text-sm text-gbd-grey">{x.title ?? x.headline}</span>
@@ -240,7 +240,7 @@ function EditCompany({ p, onDone, onCancel }: { p: CompanyProfile; onDone: (msg:
     if (logoFile) {
       if (logoFile.size > 1024 * 1024) {
         setBusy(false);
-        return setError("The logo must be smaller than 1 MB.");
+        return setError("Logo 1 MB'tan küçük olmalı.");
       }
       const ext = logoFile.name.split(".").pop()?.toLowerCase() ?? "png";
       const path = `${f.id}/logo-${crypto.randomUUID().slice(0, 8)}.${ext}`;
@@ -258,37 +258,37 @@ function EditCompany({ p, onDone, onCancel }: { p: CompanyProfile; onDone: (msg:
     });
     setBusy(false);
     if (error) return setError(error.message);
-    onDone("Company page updated.");
+    onDone("Şirket sayfası güncellendi.");
   }
 
   return (
     <form onSubmit={save} className="mt-6 space-y-4 border-t border-gbd-line pt-6">
       <div className="grid gap-3 sm:grid-cols-2">
-        {text("name", "Company name")}
-        {text("legal_name", "Legal name", "As registered, e.g. ... Denizcilik Ltd. Sti.")}
-        {text("city", "City")}
-        {text("country", "Country")}
-        {text("phone", "Phone")}
-        {text("email", "E-mail")}
-        {text("website", "Website")}
-        {text("linkedin_url", "LinkedIn page", "https://www.linkedin.com/company/...")}
+        {text("name", "Şirket adı")}
+        {text("legal_name", "Ticari unvan", "Tescilli unvan, ör. ... Denizcilik Ltd. Sti.")}
+        {text("city", "Şehir")}
+        {text("country", "Ülke")}
+        {text("phone", "Telefon")}
+        {text("email", "E-posta")}
+        {text("website", "Web sitesi")}
+        {text("linkedin_url", "LinkedIn sayfası", "https://www.linkedin.com/company/...")}
       </div>
-      {text("address", "Address")}
-      <Field label="About the company">
+      {text("address", "Adres")}
+      <Field label="Şirket hakkında">
         <textarea rows={4} value={f.description ?? ""} onChange={(e) => setF({ ...f, description: e.target.value })} className={inputClass} />
       </Field>
       <div>
-        <span className="text-sm font-medium text-gbd-grey">Company type</span>
+        <span className="text-sm font-medium text-gbd-grey">Şirket türü</span>
         <div className="mt-1 flex flex-wrap gap-1.5">
           {COMPANY_TYPES.map((t) => (
             <button key={t} type="button" onClick={() => setF({ ...f, types: toggle(f.types, t) })} className={chip(f.types.includes(t))}>
-              {t}
+              {typeLabel(t)}
             </button>
           ))}
         </div>
       </div>
       <div>
-        <span className="text-sm font-medium text-gbd-grey">Activity areas</span>
+        <span className="text-sm font-medium text-gbd-grey">Faaliyet alanları</span>
         <div className="mt-1 flex flex-wrap gap-1.5">
           {allAreas.map((a) => (
             <button key={a.id} type="button" onClick={() => setAreaIds(toggle(areaIds, a.id))} className={chip(areaIds.includes(a.id))}>
@@ -297,16 +297,16 @@ function EditCompany({ p, onDone, onCancel }: { p: CompanyProfile; onDone: (msg:
           ))}
         </div>
       </div>
-      <Field label="Logo" hint="PNG, JPEG, WebP or SVG, up to 1 MB.">
+      <Field label="Logo" hint="PNG, JPEG, WebP veya SVG, en fazla 1 MB.">
         <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)} className="mt-1 block text-sm" />
       </Field>
       {error && <Message kind="error">{error}</Message>}
       <div className="flex gap-2">
         <button disabled={busy} className={primaryButton}>
-          {busy ? "Saving..." : "Save"}
+          {busy ? "Kaydediliyor..." : "Kaydet"}
         </button>
         <button type="button" onClick={onCancel} className={secondaryButton}>
-          Cancel
+          Vazgeç
         </button>
       </div>
     </form>

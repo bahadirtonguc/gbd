@@ -44,12 +44,12 @@ function Editor() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.title.trim()) return setMsg({ kind: "error", text: "Enter a title." });
+    if (!form.title.trim()) return setMsg({ kind: "error", text: "Başlık girin." });
     const starts = istanbulToIso(form.date, form.time);
-    if (!starts) return setMsg({ kind: "error", text: "Enter the event date." });
+    if (!starts) return setMsg({ kind: "error", text: "Etkinlik tarihini girin." });
     const ends = form.endDate || form.endTime ? istanbulToIso(form.endDate || form.date, form.endTime || "23:59") : null;
-    if (ends && ends < starts) return setMsg({ kind: "error", text: "The end is before the start." });
-    if (form.link && !/^https?:\/\//i.test(form.link)) return setMsg({ kind: "error", text: "The link must start with https://" });
+    if (ends && ends < starts) return setMsg({ kind: "error", text: "Bitiş, başlangıçtan önce." });
+    if (form.link && !/^https?:\/\//i.test(form.link)) return setMsg({ kind: "error", text: "Bağlantı https:// ile başlamalı." });
     setMsg(null);
     const { error } = await createClient()
       .from("events")
@@ -63,12 +63,12 @@ function Editor() {
       });
     if (error) return setMsg({ kind: "error", text: error.message });
     setForm(EMPTY_FORM);
-    setMsg({ kind: "ok", text: "Event added. Active members see it on their dashboard." });
+    setMsg({ kind: "ok", text: "Etkinlik eklendi. Aktif üyeler ana sayfalarında görür." });
     refresh();
   }
 
   async function remove(ev: GbdEvent) {
-    if (!confirm(`Delete "${ev.title}"?`)) return;
+    if (!confirm(`"${ev.title}" silinsin mi?`)) return;
     await createClient().from("events").delete().eq("id", ev.id);
     refresh();
   }
@@ -76,47 +76,47 @@ function Editor() {
   const now = new Date().toISOString();
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-6 px-6 py-8 lg:grid-cols-2">
-      <Card title="New event" action="Times are Istanbul time">
+    <main data-allow-turkish className="mx-auto grid w-full max-w-7xl gap-6 px-6 py-8 lg:grid-cols-2">
+      <Card title="Yeni etkinlik" action="Saatler İstanbul saatidir">
         <form onSubmit={add} noValidate className="space-y-4">
-          <Field label="Title">
+          <Field label="Başlık">
             <input value={form.title} onChange={set("title")} className={inputClass} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Date">
+            <Field label="Tarih">
               <input type="date" value={form.date} onChange={set("date")} className={inputClass} />
             </Field>
-            <Field label="Start time">
+            <Field label="Başlangıç saati">
               <input type="time" value={form.time} onChange={set("time")} className={inputClass} />
             </Field>
-            <Field label="End date (optional)">
+            <Field label="Bitiş tarihi (isteğe bağlı)">
               <input type="date" value={form.endDate} onChange={set("endDate")} className={inputClass} />
             </Field>
-            <Field label="End time (optional)">
+            <Field label="Bitiş saati (isteğe bağlı)">
               <input type="time" value={form.endTime} onChange={set("endTime")} className={inputClass} />
             </Field>
           </div>
-          <Field label="Location">
+          <Field label="Yer">
             <input value={form.location} onChange={set("location")} className={inputClass} />
           </Field>
-          <Field label="Description">
+          <Field label="Açıklama">
             <textarea rows={4} value={form.description} onChange={set("description")} className={inputClass} />
           </Field>
-          <Field label="Link (optional)">
+          <Field label="Bağlantı (isteğe bağlı)">
             <input value={form.link} onChange={set("link")} placeholder="https://" className={inputClass} />
           </Field>
           {msg && <Message kind={msg.kind}>{msg.text}</Message>}
           <button type="submit" className={primaryButton}>
-            Add event
+            Etkinlik ekle
           </button>
         </form>
       </Card>
 
-      <Card title="Events">
+      <Card title="Etkinlikler">
         {!items ? (
-          <Muted>Loading...</Muted>
+          <Muted>Yükleniyor...</Muted>
         ) : items.length === 0 ? (
-          <Muted>No events yet.</Muted>
+          <Muted>Henüz etkinlik yok.</Muted>
         ) : (
           <ul className="divide-y divide-gbd-line/70">
             {items.map((ev) => (
@@ -124,12 +124,12 @@ function Editor() {
                 <div>
                   <p className="font-semibold text-gbd-navy">{ev.title}</p>
                   <p className="text-xs text-gbd-grey">
-                    {new Date(ev.starts_at).toLocaleString("en-GB", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" })}
+                    {new Date(ev.starts_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" })}
                     {ev.location && ` · ${ev.location}`}
                   </p>
                 </div>
                 <button onClick={() => remove(ev)} className="shrink-0 text-xs font-semibold text-red-600 hover:underline">
-                  Delete
+                  Sil
                 </button>
               </li>
             ))}

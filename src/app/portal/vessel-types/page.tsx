@@ -25,9 +25,9 @@ function VesselTypes() {
     <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
       <div>
         <h1 className="text-3xl font-light uppercase text-gbd-navy">
-          Vessel <span className="font-extrabold">size classes</span>
+          Gemi <span className="font-extrabold">boyut sınıfları</span>
         </h1>
-        <p className="text-gbd-grey">Commercial size names by segment. Ranges vary slightly between sources.</p>
+        <p className="text-gbd-grey">Segmentlere göre ticari boyut adları. Aralıklar kaynaktan kaynağa biraz değişir.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@ function VesselTypes() {
         ))}
       </div>
 
-      <Card title={`${seg.title} scale`} action={`${seg.unit}, log scale`}>
+      <Card title={`${seg.title} ölçeği`} action={`${seg.unit}, logaritmik ölçek`}>
         <div className="space-y-2">
           {seg.classes.map((c, i) => (
             <div key={c.name} className="grid grid-cols-[11rem_1fr] items-center gap-3 text-sm">
@@ -58,9 +58,9 @@ function VesselTypes() {
                     background: COLORS[i % COLORS.length],
                     color: i >= 3 && i <= 7 ? "white" : "#1b2150",
                   }}
-                  title={`${c.min.toLocaleString("en-GB")} - ${c.max.toLocaleString("en-GB")} ${seg.unit}`}
+                  title={`${c.min.toLocaleString("tr-TR")} - ${c.max.toLocaleString("tr-TR")} ${seg.unit}`}
                 >
-                  {(c.min / 1000).toLocaleString("en-GB")}k-{(c.max / 1000).toLocaleString("en-GB")}k
+                  {(c.min / 1000).toLocaleString("tr-TR")}k-{(c.max / 1000).toLocaleString("tr-TR")}k
                 </div>
               </div>
             </div>
@@ -86,7 +86,7 @@ function VesselTypes() {
               <h2 className="font-extrabold uppercase tracking-wide text-gbd-navy">{c.name}</h2>
             </div>
             <p className="mt-1 text-sm font-semibold">
-              {c.min.toLocaleString("en-GB")} - {c.max.toLocaleString("en-GB")} {seg.unit}
+              {c.min.toLocaleString("tr-TR")} - {c.max.toLocaleString("tr-TR")} {seg.unit}
             </p>
             <p className="text-sm text-gbd-grey">Typical: {c.typical}</p>
             <p className="mt-2 text-sm">{c.notes}</p>
@@ -96,7 +96,7 @@ function VesselTypes() {
       </div>
       {seg.footnote && <p className="text-sm text-gbd-grey">{seg.footnote}</p>}
 
-      <Card title="Canal and strait limits">
+      <Card title="Kanal ve boğaz sınırları">
         <ul className="divide-y divide-gbd-line/70 text-sm">
           {CANAL_LIMITS.map((c) => (
             <li key={c.name} className="grid gap-1 py-2 sm:grid-cols-[18rem_1fr]">
