@@ -33,7 +33,7 @@ function NavBar({ items, tone = "navy", path }: { items: NavItem[]; tone?: "navy
   const first = items.find((i): i is NavLink => !isGroup(i))?.href;
   const isActive = (href: string) => href === path || (href !== first && path.startsWith(href));
   return (
-    <nav className={`relative z-30 border-b border-gbd-line ${tone === "navy" ? "bg-gbd-mist/60" : "bg-amber-50"}`}>
+    <nav className={`relative z-30 hidden border-b md:block border-gbd-line ${tone === "navy" ? "bg-gbd-mist/60" : "bg-amber-50"}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap gap-x-1 px-6">
         {items.map((i) =>
           isGroup(i) ? (

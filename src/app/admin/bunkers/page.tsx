@@ -65,7 +65,7 @@ function Editor() {
   const dates = [...new Set((rows ?? []).map((r) => r.as_of))].slice(0, 15);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 sm:px-6 py-8">
       <Card title="Bunker fiyatı girin (USD/ton)">
         <form onSubmit={save} className="space-y-4">
           <div className="flex flex-wrap items-end gap-4">

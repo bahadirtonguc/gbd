@@ -27,3 +27,12 @@ body {
     transform: translateX(-50%);
   }
 }
+
+/* A grid with no column count of its own (phones, before sm:/lg: kick in)
+   gets one column that may shrink, so wide content scrolls instead of
+   pushing the page sideways. Column utilities still win. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

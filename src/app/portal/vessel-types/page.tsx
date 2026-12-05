@@ -22,7 +22,7 @@ function VesselTypes() {
   const ticks = [1000, 3000, 10000, 30000, 100000, 300000].filter((t) => t >= 10 ** lmin && t <= max);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 sm:px-6 py-8">
       <div>
         <h1 className="text-3xl font-light uppercase text-gbd-navy">
           Gemi <span className="font-extrabold">boyut sınıfları</span>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/urbanist/400.css";
 import "@fontsource/urbanist/500.css";
 import "@fontsource/urbanist/600.css";
@@ -11,6 +11,12 @@ import { SiteFooter } from "@/components/site-footer";
 export const metadata: Metadata = {
   title: "GBD Üye Portalı",
   description: "Gemi Brokerleri Derneği (GBD) üye portalı",
+  appleWebApp: { capable: true, title: "GBD Portal", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#262e67",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

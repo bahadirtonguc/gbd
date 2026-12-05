@@ -71,7 +71,7 @@ export default function ProfilePage() {
         state.access.member_id ? (
           <Profile memberId={state.access.member_id} />
         ) : (
-          <main className="mx-auto max-w-3xl px-6 py-16">
+          <main className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
             <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6">
               Bu, üye profili olmayan bir yönetici hesabıdır.
             </p>
@@ -110,7 +110,7 @@ function Profile({ memberId }: { memberId: string }) {
     })();
   }, [memberId]);
 
-  if (!member) return <main className="px-6 py-16">Yükleniyor...</main>;
+  if (!member) return <main className="px-4 sm:px-6 py-16">Yükleniyor...</main>;
   return <ProfileView member={member} setMember={setMember} membershipNo={membershipNo}
     areas={areas} myAreas={myAreas} setMyAreas={setMyAreas} consent={consent} setConsent={setConsent}
     status={status} setStatus={setStatus} busy={busy} setBusy={setBusy} />;
@@ -264,7 +264,7 @@ function ProfileView({ member, setMember, membershipNo, areas, myAreas, setMyAre
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-8 px-6 py-10">
+    <main className="mx-auto w-full max-w-4xl space-y-8 px-4 sm:px-6 py-10">
       <BirthdayGreeting rows={birthdays} />
       <div className="flex items-center gap-5">
         <div className="flex flex-col items-center gap-1">

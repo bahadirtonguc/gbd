@@ -14,7 +14,7 @@ function Bunkers() {
   const rows = useBunkerPrices();
   const latest = rows?.reduce<string | undefined>((m, r) => (!m || r.as_of > m ? r.as_of : m), undefined);
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-4 px-6 py-8">
+    <main className="mx-auto w-full max-w-7xl space-y-4 px-4 sm:px-6 py-8">
       <h1 className="text-3xl font-light uppercase text-gbd-navy">
         Bunker <span className="font-extrabold">fiyatları</span>
       </h1>

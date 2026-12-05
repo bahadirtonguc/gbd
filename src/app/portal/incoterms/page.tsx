@@ -34,7 +34,7 @@ function Incoterms() {
   const term = INCOTERMS.find((t) => t.code === selected)!;
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 sm:px-6 py-8">
       <div>
         <h1 className="text-3xl font-light uppercase text-gbd-navy">
           Incoterms<sup className="text-base">®</sup> <span className="font-extrabold">2020</span>

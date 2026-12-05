@@ -64,7 +64,7 @@ function Dashboard({ access }: { access: Access }) {
   return (
     <>
       <NewsTicker />
-      <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+      <main className="mx-auto w-full max-w-7xl space-y-6 px-4 sm:px-6 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gbd-blue">

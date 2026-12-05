@@ -23,7 +23,7 @@ function List() {
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6 px-6 py-8">
+    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 sm:px-6 py-8">
       <h1 className="text-3xl font-light uppercase text-gbd-navy">
         GBD <span className="font-extrabold">duyuruları</span>
       </h1>

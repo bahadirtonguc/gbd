@@ -8,7 +8,7 @@ export default function WeatherPage() {
   return (
     <Gate need="account">
       {() => (
-        <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+        <main className="mx-auto w-full max-w-7xl space-y-6 px-4 sm:px-6 py-8">
           <h1 className="text-3xl font-light uppercase text-gbd-navy">
             Hava durumu <span className="font-extrabold">ve deniz</span>
           </h1>

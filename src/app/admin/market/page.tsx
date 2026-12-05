@@ -60,7 +60,7 @@ function Editor() {
   const columns = [...new Set([...INDEX_CODES, ...(rows ?? []).map((r) => r.code)])];
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-6 px-6 py-8 lg:grid-cols-3">
+    <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 sm:px-6 py-8 lg:grid-cols-3">
       <Card title="Kapanış değerlerini girin">
         <form onSubmit={save} className="space-y-4">
           <Field label="Tarih">

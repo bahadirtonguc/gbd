@@ -100,7 +100,7 @@ function DuesAdmin() {
               <option value="debt">Açık bakiyesi olanlar</option>
               <option value="all">Tüm üyeler</option>
             </select>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ara" className="w-40 rounded-md border border-gbd-line px-2 py-1 text-xs" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ara" className="w-full rounded-md sm:w-40 border border-gbd-line px-2 py-1 text-xs" />
           </span>
         }
       >

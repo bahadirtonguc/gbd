@@ -18,7 +18,7 @@ export default function MembershipPage() {
         state.access.member_id ? (
           <MyMembership memberId={state.access.member_id} />
         ) : (
-          <main className="mx-auto max-w-3xl px-6 py-16">
+          <main className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
             <p className="rounded-xl border border-gbd-line bg-gbd-mist/50 p-6">
               {state.access.is_admin
                 ? "Bu, üye kaydı olmayan bir yönetici hesabıdır. Tüm üyeler için Yönetim > Aidatlar sayfasına bakın."
@@ -57,7 +57,7 @@ function MyMembership({ memberId }: { memberId: string }) {
   const overdue = (dues ?? []).filter((d) => dueState(d, today) === "overdue").length;
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-8">
+    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 sm:px-6 py-8">
       <h1 className="text-3xl font-light uppercase text-gbd-navy">
         <span className="font-extrabold">Üyeliğim</span>
       </h1>

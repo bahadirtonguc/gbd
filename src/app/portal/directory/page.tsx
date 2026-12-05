@@ -73,7 +73,7 @@ function Directory({ email }: { email: string }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-6 py-10">
+    <main className="mx-auto w-full max-w-7xl space-y-8 px-4 sm:px-6 py-10">
       <div>
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gbd-blue">{email} olarak giriş yapıldı</p>
         <h1 className="mt-1 text-3xl font-light uppercase text-gbd-navy">

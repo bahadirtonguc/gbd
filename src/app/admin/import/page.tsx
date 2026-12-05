@@ -166,7 +166,7 @@ export default function ImportPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-10">
+    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 sm:px-6 py-10">
       <h1 className="text-2xl font-extrabold uppercase tracking-wide text-gbd-navy">Üye aktarımı</h1>
       {children}
     </main>
