@@ -9,7 +9,20 @@ import { PHOTO_BUCKET, useSignedUrls } from "@/lib/storage";
 import type { ActivityArea } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
 import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/components/form";
-import { COMPANY_TYPES, typeLabel, CompanyLogo, LOGO_BUCKET, type Company, type CompanyPerson, type CompanyProfile } from "@/lib/companies";
+import {
+  COMPANY_TYPES,
+  EMPLOYEE_RANGES,
+  MEMBERSHIP_OPTIONS,
+  typeLabel,
+  CompanyLogo,
+  LOGO_BUCKET,
+  uploadCompanyLogo,
+  type Company,
+  type CompanyPerson,
+  type CompanyProfile,
+} from "@/lib/companies";
+import { PhoneInput, formatPhone, normalizePhone, phoneIsValid, telHref } from "@/components/phone-input";
+import { CityInput } from "@/components/city-field";
 
 export function CompanyPage() {
   return <Gate need="member">{(s) => <View myMemberId={s.access.member_id} />}</Gate>;
@@ -20,6 +33,7 @@ function View({ myMemberId }: { myMemberId: string | null }) {
   const [p, setP] = useState<CompanyProfile | null | undefined>(undefined);
   const [edit, setEdit] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [logoBusy, setLogoBusy] = useState(false);
   const logo = useSignedUrls(LOGO_BUCKET, [p?.company.logo_path])[p?.company.logo_path ?? ""] ?? null;
   const photos = useSignedUrls(PHOTO_BUCKET, (p?.people ?? []).map((x) => x.photo_path));
 
@@ -57,7 +71,31 @@ function View({ myMemberId }: { myMemberId: string | null }) {
 
       <section className="rounded-xl border border-gbd-line bg-white p-6">
         <div className="flex flex-wrap items-start gap-4">
-          <CompanyLogo url={logo} name={c.name} size={72} />
+          {p.can_edit ? (
+            <label className="group relative cursor-pointer text-center" title="Logoyu değiştir">
+              <CompanyLogo url={logo} name={c.name} size={88} />
+              <span className="mt-1 block text-xs font-semibold text-gbd-blue group-hover:underline">
+                {logoBusy ? "Yükleniyor..." : c.logo_path ? "Logoyu değiştir" : "Logo ekle"}
+              </span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                className="sr-only"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  setLogoBusy(true);
+                  const err = await uploadCompanyLogo(c.id, file, c.logo_path);
+                  setLogoBusy(false);
+                  setMsg(err ? { kind: "error", text: err } : { kind: "ok", text: "Logo güncellendi." });
+                  load();
+                }}
+              />
+            </label>
+          ) : (
+            <CompanyLogo url={logo} name={c.name} size={88} />
+          )}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-extrabold text-gbd-navy">{c.name}</h1>
             {c.legal_name && c.legal_name !== c.name && <p className="text-sm text-gbd-grey">{c.legal_name}</p>}
@@ -113,11 +151,19 @@ function View({ myMemberId }: { myMemberId: string | null }) {
             )}
             {c.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{c.description}</p>}
             <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              {c.founded_year && (
+                <Info label="Kuruluş">
+                  {c.founded_year}
+                  {new Date().getFullYear() - c.founded_year > 0 && ` (${new Date().getFullYear() - c.founded_year} yıllık)`}
+                </Info>
+              )}
+              {c.employee_range && <Info label="Çalışan sayısı">{c.employee_range}</Info>}
               {c.address && <Info label="Adres">{c.address}</Info>}
+              {c.branches && <Info label="Diğer ofisler">{c.branches}</Info>}
               {c.phone && (
                 <Info label="Telefon">
-                  <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="text-gbd-blue hover:underline">
-                    {c.phone}
+                  <a href={telHref(c.phone)} className="text-gbd-blue hover:underline">
+                    {formatPhone(c.phone)}
                   </a>
                 </Info>
               )}
@@ -134,6 +180,9 @@ function View({ myMemberId }: { myMemberId: string | null }) {
                     {c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
                   </a>
                 </Info>
+              )}
+              {c.memberships.length > 0 && (
+                <Info label="Üyelikler">{c.memberships.join(", ")}</Info>
               )}
               {c.linkedin_url && (
                 <Info label="LinkedIn">
@@ -236,25 +285,25 @@ function EditCompany({ p, onDone, onCancel }: { p: CompanyProfile; onDone: (msg:
     setError(null);
     setBusy(true);
     const supabase = createClient();
-    let logo_path = f.logo_path;
+    const year = f.founded_year;
+    if (year !== null && (year < 1800 || year > new Date().getFullYear())) {
+      setBusy(false);
+      return setError("Kuruluş yılını kontrol edin.");
+    }
+    if (!phoneIsValid(f.phone)) {
+      setBusy(false);
+      return setError("Telefon numarası eksik veya hatalı.");
+    }
     if (logoFile) {
-      if (logoFile.size > 1024 * 1024) {
+      const err = await uploadCompanyLogo(f.id, logoFile, f.logo_path);
+      if (err) {
         setBusy(false);
-        return setError("Logo 1 MB'tan küçük olmalı.");
+        return setError(err);
       }
-      const ext = logoFile.name.split(".").pop()?.toLowerCase() ?? "png";
-      const path = `${f.id}/logo-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-      const up = await supabase.storage.from(LOGO_BUCKET).upload(path, logoFile, { contentType: logoFile.type });
-      if (up.error) {
-        setBusy(false);
-        return setError(up.error.message);
-      }
-      if (f.logo_path) await supabase.storage.from(LOGO_BUCKET).remove([f.logo_path]);
-      logo_path = path;
     }
     const { error } = await supabase.rpc("update_company", {
       p_company_id: f.id,
-      p: { ...f, logo_path, areas: areaIds },
+      p: { ...f, logo_path: undefined, phone: normalizePhone(f.phone), areas: areaIds },
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -266,14 +315,53 @@ function EditCompany({ p, onDone, onCancel }: { p: CompanyProfile; onDone: (msg:
       <div className="grid gap-3 sm:grid-cols-2">
         {text("name", "Şirket adı")}
         {text("legal_name", "Ticari unvan", "Tescilli unvan, ör. ... Denizcilik Ltd. Sti.")}
-        {text("city", "Şehir")}
+        <Field label="Şehir">
+          <CityInput value={f.city ?? ""} onChange={(v) => setF({ ...f, city: v })} />
+        </Field>
         {text("country", "Ülke")}
-        {text("phone", "Telefon")}
+        <Field label="Telefon">
+          <PhoneInput value={f.phone} onChange={(v) => setF({ ...f, phone: v })} />
+        </Field>
         {text("email", "E-posta")}
         {text("website", "Web sitesi")}
         {text("linkedin_url", "LinkedIn sayfası", "https://www.linkedin.com/company/...")}
       </div>
       {text("address", "Adres")}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field label="Kuruluş yılı">
+          <input
+            inputMode="numeric"
+            maxLength={4}
+            value={f.founded_year ?? ""}
+            onChange={(e) => setF({ ...f, founded_year: e.target.value ? Number(e.target.value.replace(/\D/g, "")) || null : null })}
+            placeholder="ör. 1998"
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Çalışan sayısı">
+          <select value={f.employee_range ?? ""} onChange={(e) => setF({ ...f, employee_range: e.target.value || null })} className={inputClass}>
+            <option value="">Belirtilmedi</option>
+            {EMPLOYEE_RANGES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Diğer ofisler" hint="ör. Izmir, Mersin, Piraeus">
+          <input maxLength={300} value={f.branches ?? ""} onChange={(e) => setF({ ...f, branches: e.target.value })} className={inputClass} />
+        </Field>
+      </div>
+      <div>
+        <span className="text-sm font-medium text-gbd-grey">Üyelikler</span>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {MEMBERSHIP_OPTIONS.map((m) => (
+            <button key={m} type="button" onClick={() => setF({ ...f, memberships: toggle(f.memberships, m) })} className={chip(f.memberships.includes(m))}>
+              {m}
+            </button>
+          ))}
+        </div>
+      </div>
       <Field label="Şirket hakkında">
         <textarea rows={4} value={f.description ?? ""} onChange={(e) => setF({ ...f, description: e.target.value })} className={inputClass} />
       </Field>

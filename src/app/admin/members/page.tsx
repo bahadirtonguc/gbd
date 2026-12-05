@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneInput, normalizePhone, phoneIsValid } from "@/components/phone-input";
+import { CityInput } from "@/components/city-field";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
@@ -59,6 +61,7 @@ function Members() {
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [formKey, setFormKey] = useState(0);
 
   const refresh = useCallback(
     () =>
@@ -80,13 +83,19 @@ function Members() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
+    if (!phoneIsValid(form.mobile) || !phoneIsValid(form.phone)) {
+      return setMsg({ kind: "error", text: "Telefon numarası eksik veya hatalı." });
+    }
     setBusy(true);
     setMsg(null);
-    const { error } = await createClient().rpc("admin_add_member", { p: form });
+    const { error } = await createClient().rpc("admin_add_member", {
+      p: { ...form, mobile: normalizePhone(form.mobile) ?? "", phone: normalizePhone(form.phone) ?? "" },
+    });
     setBusy(false);
     if (error) return setMsg({ kind: "error", text: error.message });
     setMsg({ kind: "ok", text: `${form.first_name} ${form.last_name} eklendi.` });
     setForm(EMPTY);
+    setFormKey((k) => k + 1);
     refresh();
   }
 
@@ -148,10 +157,10 @@ function Members() {
                 <input type="email" value={form.email} onChange={set("email")} className={inputClass} />
               </Field>
               <Field label="Cep telefonu">
-                <input value={form.mobile} onChange={set("mobile")} className={inputClass} />
+                <PhoneInput key={`m${formKey}`} value={form.mobile} onChange={(v) => setForm((f) => ({ ...f, mobile: v }))} />
               </Field>
               <Field label="Ofis telefonu">
-                <input value={form.phone} onChange={set("phone")} className={inputClass} />
+                <PhoneInput key={`p${formKey}`} value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} />
               </Field>
               <Field label="Şirket" hint="İsimle mevcut şirkete bağlanır, yoksa yeni şirket oluşturulur.">
                 <input value={form.company} onChange={set("company")} className={inputClass} />
@@ -160,7 +169,7 @@ function Members() {
                 <input value={form.title} onChange={set("title")} className={inputClass} />
               </Field>
               <Field label="Şehir">
-                <input value={form.city} onChange={set("city")} className={inputClass} />
+                <CityInput value={form.city} onChange={(v) => setForm((f) => ({ ...f, city: v }))} />
               </Field>
               <Field label="Üyelik durumu">
                 <select value={form.status} onChange={set("status")} className={inputClass}>

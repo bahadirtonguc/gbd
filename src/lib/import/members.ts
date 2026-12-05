@@ -1,3 +1,4 @@
+import { normalizePhone, phoneIsValid } from "@/lib/phone";
 // Turns the rows of the legacy member list (Excel) into the JSON the
 // admin_import_members database function expects. Pure functions, no I/O.
 
@@ -71,7 +72,7 @@ export type MappedSheet = {
   columns: Partial<Record<ImportField, string>>; // field -> original header
   missing: ImportField[];
   ignoredHeaders: string[];
-  phoneWarnings: number; // phones that look like a lost leading zero
+  phoneWarnings: number; // phones that could not be read
 };
 
 function cellToString(value: unknown): string {
@@ -114,8 +115,12 @@ export function mapSheet(data: unknown[][]): MappedSheet {
       const idx = indexOf[f];
       row[f] = idx === undefined ? "" : cellToString(raw[idx]);
     }
-    // Excel often stores 05xx numbers as numbers and drops the leading zero.
-    if (/^5\d{9}$/.test(row.telefon.replace(/\s/g, ""))) phoneWarnings++;
+    // Store phones as +90..., which also repairs the leading zero that Excel
+    // drops from 05xx numbers. Numbers that cannot be read are kept as written.
+    if (row.telefon) {
+      if (phoneIsValid(row.telefon)) row.telefon = normalizePhone(row.telefon) ?? row.telefon;
+      else phoneWarnings++;
+    }
     rows.push(row);
   }
 

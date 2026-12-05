@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
 import { inputClass, primaryButton, secondaryButton } from "@/components/form";
+import { ProvinceSelect } from "@/components/city-field";
 import type { ActivityArea, DirectoryEntry } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
 import { PHOTO_BUCKET, useSignedUrls } from "@/lib/storage";
@@ -86,8 +87,14 @@ function Directory({ email }: { email: string }) {
           <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="ör. Deniz Shipping" />
         </label>
         <label className="block">
-          <span className="text-sm font-medium text-gbd-grey">Şehir</span>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} placeholder="ör. Iskenderun" />
+          <span className="text-sm font-medium text-gbd-grey">İl</span>
+          <ProvinceSelect
+            value={city}
+            onChange={(v) => {
+              setCity(v);
+              search(query, v, area);
+            }}
+          />
         </label>
         <label className="block">
           <span className="text-sm font-medium text-gbd-grey">Faaliyet alanı</span>

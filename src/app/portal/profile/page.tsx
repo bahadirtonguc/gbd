@@ -1,5 +1,7 @@
 "use client";
 
+import { PhoneInput, normalizePhone, phoneIsValid } from "@/components/phone-input";
+import { CityInput } from "@/components/city-field";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
@@ -199,6 +201,9 @@ function ProfileView({ member, setMember, membershipNo, areas, myAreas, setMyAre
       return setStatus({ kind: "error", text: "Denizcilikte başlangıç yılı: bir yıl girin, ör. 2005." });
     }
     const t = (v: string | null) => v?.trim() || null;
+    if (![member.mobile, member.phone, member.whatsapp].every(phoneIsValid)) {
+      return setStatus({ kind: "error", text: "Telefon numaralarından biri eksik veya hatalı. Ülke kodunu ve numarayı kontrol edin." });
+    }
     setBusy(true);
     setStatus(null);
     const supabase = createClient();
@@ -206,12 +211,12 @@ function ProfileView({ member, setMember, membershipNo, areas, myAreas, setMyAre
     const { error } = await supabase
       .from("members")
       .update({
-        phone: member.phone?.trim() || null,
-        mobile: member.mobile?.trim() || null,
+        phone: normalizePhone(member.phone),
+        mobile: normalizePhone(member.mobile),
         city: member.city?.trim() || null,
         bio: member.bio?.trim() || null,
         linkedin_url: linkedin,
-        whatsapp: t(member.whatsapp),
+        whatsapp: normalizePhone(member.whatsapp),
         telegram: t(member.telegram),
         wechat: t(member.wechat),
         signal: t(member.signal),
@@ -294,16 +299,16 @@ function ProfileView({ member, setMember, membershipNo, areas, myAreas, setMyAre
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Şehir">
-            <input value={member.city ?? ""} onChange={(e) => set("city", e.target.value)} className={inputClass} />
+            <CityInput value={member.city ?? ""} onChange={(v) => set("city", v)} />
           </Field>
           <Field label="LinkedIn" hint="https://www.linkedin.com/in/...">
             <input value={member.linkedin_url ?? ""} onChange={(e) => set("linkedin_url", e.target.value)} className={inputClass} />
           </Field>
           <Field label="Cep telefonu">
-            <input value={member.mobile ?? ""} onChange={(e) => set("mobile", e.target.value)} className={inputClass} />
+            <PhoneInput value={member.mobile} onChange={(v) => set("mobile", v)} />
           </Field>
           <Field label="Ofis telefonu">
-            <input value={member.phone ?? ""} onChange={(e) => set("phone", e.target.value)} className={inputClass} />
+            <PhoneInput value={member.phone} onChange={(v) => set("phone", v)} />
           </Field>
         </div>
         <fieldset className="space-y-4 rounded-lg border border-gbd-line p-4">
@@ -313,8 +318,8 @@ function ProfileView({ member, setMember, membershipNo, areas, myAreas, setMyAre
             ayarınıza göre görünür.
           </p>
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="WhatsApp" hint="Ülke koduyla numara, ör. +90 532 123 45 67">
-              <input value={member.whatsapp ?? ""} onChange={(e) => set("whatsapp", e.target.value)} className={inputClass} />
+            <Field label="WhatsApp">
+              <PhoneInput value={member.whatsapp} onChange={(v) => set("whatsapp", v)} />
             </Field>
             <Field label="Microsoft Teams" hint="Teams'e giriş yaptığınız e-posta">
               <input value={member.teams ?? ""} onChange={(e) => set("teams", e.target.value)} className={inputClass} />

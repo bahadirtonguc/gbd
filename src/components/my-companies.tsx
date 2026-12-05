@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { COMPANY_TYPES, typeLabel, type CompanyRow, type MyAffiliation } from "@/lib/companies";
+import { COMPANY_TYPES, EMPLOYEE_RANGES, typeLabel, uploadCompanyLogo, type CompanyRow, type MyAffiliation } from "@/lib/companies";
+import { PhoneInput, normalizePhone, phoneIsValid } from "@/components/phone-input";
+import { CityInput } from "@/components/city-field";
 import { Field, Message, inputClass, primaryButton, secondaryButton } from "@/components/form";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -216,7 +218,8 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
   const [city, setCity] = useState("");
   const [website, setWebsite] = useState("");
   const [types, setTypes] = useState<string[]>([]);
-  const [contact, setContact] = useState({ phone: "", email: "", address: "", linkedin_url: "" });
+  const [contact, setContact] = useState({ phone: "", email: "", address: "", linkedin_url: "", founded_year: "", employee_range: "" });
+  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -232,11 +235,14 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
 
   async function submit() {
     setError(null);
+    if (suggest && !phoneIsValid(contact.phone)) return setError("Telefon numarası eksik veya hatalı.");
+    const year = contact.founded_year ? Number(contact.founded_year) : null;
+    if (year !== null && !(year >= 1800 && year <= new Date().getFullYear())) return setError("Kuruluş yılını kontrol edin.");
     setBusy(true);
     const supabase = createClient();
-    const { error } = suggest
+    const { data: newId, error } = suggest
       ? await supabase.rpc("suggest_company", {
-          p: { name: q, city, website, types, title, start_date: start, ...contact },
+          p: { name: q, city, website, types, title, start_date: start, ...contact, phone: normalizePhone(contact.phone) },
         })
       : await supabase.rpc("request_affiliation", {
           p_company_id: pick!.id,
@@ -244,6 +250,13 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
           p_start_date: start || null,
           p_current: current,
         });
+    if (!error && suggest && logoFile && typeof newId === "string") {
+      const logoError = await uploadCompanyLogo(newId, logoFile, null);
+      if (logoError) {
+        setBusy(false);
+        return onDone(`Şirket önerildi, ancak logo yüklenemedi: ${logoError}`);
+      }
+    }
     setBusy(false);
     if (error) return setError(error.message);
     onDone(
@@ -299,13 +312,13 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
           {suggest && (
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Şehir">
-                <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} />
+                <CityInput value={city} onChange={setCity} />
               </Field>
               <Field label="Web sitesi">
                 <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="www.ornek.com" className={inputClass} />
               </Field>
               <Field label="Telefon">
-                <input value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+90 212 ..." className={inputClass} />
+                <PhoneInput value={contact.phone} onChange={(v) => setContact({ ...contact, phone: v })} />
               </Field>
               <Field label="E-posta">
                 <input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} placeholder="info@..." className={inputClass} />
@@ -313,6 +326,24 @@ function AddCompany({ onDone, onCancel }: { onDone: (msg: string) => void; onCan
               <Field label="LinkedIn sayfası">
                 <input value={contact.linkedin_url} onChange={(e) => setContact({ ...contact, linkedin_url: e.target.value })} placeholder="https://www.linkedin.com/company/..." className={inputClass} />
               </Field>
+              <Field label="Kuruluş yılı">
+                <input inputMode="numeric" maxLength={4} value={contact.founded_year} onChange={(e) => setContact({ ...contact, founded_year: e.target.value.replace(/\D/g, "") })} placeholder="ör. 1998" className={inputClass} />
+              </Field>
+              <Field label="Çalışan sayısı">
+                <select value={contact.employee_range} onChange={(e) => setContact({ ...contact, employee_range: e.target.value })} className={inputClass}>
+                  <option value="">Belirtilmedi</option>
+                  {EMPLOYEE_RANGES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label="Şirket logosu (isteğe bağlı)" hint="PNG, JPEG, WebP veya SVG, en fazla 1 MB. Şirket sayfasında profil fotoğrafı olarak görünür.">
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)} className="mt-1 block text-sm" />
+                </Field>
+              </div>
               <div className="sm:col-span-2">
                 <Field label="Adres">
                   <input value={contact.address} onChange={(e) => setContact({ ...contact, address: e.target.value })} className={inputClass} />

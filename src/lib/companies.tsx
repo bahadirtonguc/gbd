@@ -1,5 +1,7 @@
 // Company directory: shared types and options.
 
+import { createClient } from "@/lib/supabase/client";
+
 export const LOGO_BUCKET = "company-logos";
 
 export const COMPANY_TYPES = [
@@ -38,6 +40,40 @@ const TYPE_TR: Record<string, string> = {
   Other: "Diğer",
 };
 
+export const EMPLOYEE_RANGES = ["1-10", "11-50", "51-200", "201-500", "500+"];
+
+// Associations a company may belong to (stored as written here).
+export const MEMBERSHIP_OPTIONS = [
+  "GBD",
+  "BIMCO",
+  "Baltic Exchange",
+  "ICS (Institute of Chartered Shipbrokers)",
+  "FONASBA",
+  "INTERTANKO",
+  "INTERCARGO",
+  "Intermanager",
+  "IMEAK DTO (Chamber of Shipping)",
+  "Turkish Shipowners Association",
+  "VDAD (Shipowners and Agents)",
+  "P&I Club member",
+];
+
+// Uploads a logo to the company's folder, records it and removes the old
+// file. Returns an error message, or null when it worked.
+export async function uploadCompanyLogo(companyId: string, file: File, oldPath: string | null): Promise<string | null> {
+  if (file.size > 1024 * 1024) return "Logo 1 MB'tan küçük olmalı.";
+  if (!["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(file.type)) return "Logo PNG, JPEG, WebP veya SVG olmalı.";
+  const supabase = createClient();
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "png";
+  const path = `${companyId}/logo-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  const up = await supabase.storage.from(LOGO_BUCKET).upload(path, file, { contentType: file.type });
+  if (up.error) return up.error.message;
+  const { error } = await supabase.rpc("set_company_logo", { p_company_id: companyId, p_path: path });
+  if (error) return error.message;
+  if (oldPath) await supabase.storage.from(LOGO_BUCKET).remove([oldPath]);
+  return null;
+}
+
 // Types are stored in English; shown in Turkish.
 export const typeLabel = (t: string) => TYPE_TR[t] ?? t;
 
@@ -67,6 +103,10 @@ export type Company = {
   logo_path: string | null;
   types: string[];
   status: "pending" | "approved";
+  founded_year: number | null;
+  employee_range: string | null;
+  memberships: string[];
+  branches: string | null;
 };
 
 export type CompanyPerson = {

@@ -133,8 +133,8 @@ export default function ImportPage() {
           )}
           {sheet.phoneWarnings > 0 && (
             <p className="text-amber-700">
-              {sheet.phoneWarnings} telefon numarası 5xxxxxxxxx biçiminde: Excel baştaki 0’ı silmiş olabilir.
-              Önemliyse Excel’de Telefon sütununu Metin olarak biçimlendirip tekrar kaydedin.
+              {sheet.phoneWarnings} telefon numarası okunamadı; yazıldığı gibi aktarılacak. Diğer numaralar +90 biçimine
+              çevrildi.
             </p>
           )}
           <div className="flex gap-3">

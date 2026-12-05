@@ -6,6 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Gate } from "@/lib/access";
 import { inputClass } from "@/components/form";
+import { ProvinceSelect } from "@/components/city-field";
 import type { ActivityArea } from "@/lib/types";
 import { useSignedUrls } from "@/lib/storage";
 import { COMPANY_TYPES, typeLabel, CompanyLogo, LOGO_BUCKET, type CompanyRow } from "@/lib/companies";
@@ -67,7 +68,7 @@ function Companies() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="İsimle ara" className={inputClass} />
-        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Şehir" className={inputClass} />
+        <ProvinceSelect value={city} onChange={setCity} />
         <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
           <option value="">Tüm şirket türleri</option>
           {COMPANY_TYPES.map((t) => (

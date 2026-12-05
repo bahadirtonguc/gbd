@@ -1,3 +1,4 @@
+import { formatPhone, telHref } from "@/lib/phone";
 // Messaging links and options for member contact fields.
 
 export const SEGMENT_OPTIONS = [
@@ -44,16 +45,18 @@ export type ContactFields = {
   skype?: string | null;
 };
 
+const PHONE_KEYS = new Set(["mobile", "phone", "whatsapp", "signal"]);
+
 // [label, shown value, link or null] for every filled-in contact field.
 export function contactLinks(c: ContactFields): { key: string; label: string; value: string; href: string | null }[] {
   const out: { key: string; label: string; value: string; href: string | null }[] = [];
   const add = (key: keyof ContactFields, href: (v: string) => string | null) => {
     const v = c[key]?.trim();
-    if (v) out.push({ key, label: CONTACT_LABELS[key], value: v, href: href(v) });
+    if (v) out.push({ key, label: CONTACT_LABELS[key], value: PHONE_KEYS.has(key) ? formatPhone(v) : v, href: href(v) });
   };
   add("email", (v) => `mailto:${v}`);
-  add("mobile", (v) => `tel:${v.replace(/[^\d+]/g, "")}`);
-  add("phone", (v) => `tel:${v.replace(/[^\d+]/g, "")}`);
+  add("mobile", telHref);
+  add("phone", telHref);
   add("whatsapp", (v) => (digits(v).length >= 7 ? `https://wa.me/${digits(v)}` : null));
   add("telegram", (v) => (/^\+?\d[\d\s]{6,}$/.test(v) ? `https://t.me/+${digits(v)}` : `https://t.me/${v.replace(/^@/, "")}`));
   add("signal", (v) => (digits(v).length >= 7 ? `https://signal.me/#p/+${digits(v)}` : null));
