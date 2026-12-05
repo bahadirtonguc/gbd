@@ -17,12 +17,7 @@ const FEEDS: { name: string; lang: NewsLang; urls: string[] }[] = [
   // Turkish maritime press
   { name: "Deniz Haber Ajansı", lang: "tr", urls: ["https://www.denizhaber.com/rss", "https://www.denizhaber.com/rss.xml"] },
   { name: "Denizcilik Dergisi", lang: "tr", urls: ["https://www.denizcilikdergisi.com/rss", "https://www.denizcilikdergisi.com/feed/"] },
-  { name: "Deniz Ticaret", lang: "tr", urls: ["https://www.denizticaretgazetesi.org/rss", "https://www.denizticaretgazetesi.org/feed/"] },
-  { name: "Ajans Denizcilik", lang: "tr", urls: ["https://www.ajansdenizcilik.com/rss", "https://www.ajansdenizcilik.com/feed/"] },
   { name: "Lojiport", lang: "tr", urls: ["https://www.lojiport.com/rss", "https://www.lojiport.com/feed/"] },
-  { name: "Kıyı Haber", lang: "tr", urls: ["https://www.kiyihaber.com/rss", "https://www.kiyihaber.com/feed/"] },
-  { name: "Dünya Denizcilik", lang: "tr", urls: ["https://www.dunyadenizcilik.com/rss", "https://www.dunyadenizcilik.com/feed/"] },
-  { name: "Maritime Turkey", lang: "tr", urls: ["https://www.maritimeturkey.com/rss", "https://www.maritimeturkey.com/feed/"] },
   {
     name: "Google Haberler",
     lang: "tr",
@@ -59,6 +54,8 @@ function parseFeed(xml: string, source: string, lang: NewsLang): NewsItem[] {
     let src = source;
     // Google News titles end in " - Publisher".
     const pub = source === "Google Haberler" ? (field(block, "source") ?? title?.match(/ - ([^-]+)$/)?.[1]?.trim()) : null;
+    // Keep Google results from Turkish-language publishers only.
+    if (pub && /[\u0600-\u06FF\u0400-\u04FF]/.test(pub + title)) continue;
     if (pub && title) {
       src = pub;
       if (title.endsWith(` - ${pub}`)) title = title.slice(0, -(pub.length + 3));
